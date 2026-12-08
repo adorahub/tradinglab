@@ -1,0 +1,9 @@
+{
+  "framework": "fastapi",
+  "functions": {
+    "app.py": {
+      "includeFiles": "connector/TradeLabMonitor.mq5",
+      "excludeFiles": "{frontend/**,backend/tests/**,docs/**,supabase/**,deploy/**}"
+    }
+  }
+}

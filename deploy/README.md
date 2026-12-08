@@ -37,3 +37,23 @@ journal, connector, demo, and health endpoints to FastAPI and preserves the
 upstream status. Market-data storage remains local to the workspace.
 Keep the database URL and worker encryption key on the API and worker
 hosts. The Vercel frontend requires neither secret.
+
+### Host the public FastAPI API on Vercel
+
+Create a **second project** from the same GitHub repository. Set the root
+directory to the repository root (`./`) and the framework to **FastAPI**.
+Keep your existing Vite project rooted at `frontend`.
+
+On the new API project only, set `DATABASE_URL`, `EDGEAURA_SUPABASE_URL`,
+`EDGEAURA_SUPABASE_PUBLISHABLE_KEY`, and `EDGEAURA_HOSTED_MT5_KEY`. These
+values are in the private backend settings, not the frontend settings. Set
+`EDGEAURA_CONNECTOR_URL` to the frontend HTTPS origin followed by
+`/api/connector/deals` (for the existing deployment,
+`https://edgeauraa.vercel.app/api/connector/deals`).
+
+Deploy the API and check that its production URL plus `/api/health` returns
+`{"status":"ok"}`. Use the API project origin as `TRADELAB_API_URL` on the
+frontend project and redeploy it. Open Trading Accounts and sign in. Hosted MT5
+only becomes available after a Windows worker reports a recent heartbeat.
+The Vercel API serves account and connector requests without running the local
+market polling loop or the Windows worker.
