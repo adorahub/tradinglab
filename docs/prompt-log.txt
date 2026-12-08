@@ -4962,3 +4962,147 @@ okay now how do w edo that ,  start
 Attachments: Screenshot From 2026-12-08 02-51-58.png and Screenshot From 2026-12-08 02-52-03.png (Trading Accounts relay error and hosted MT5 selection)
 
 **Trades won’t sync just from this redeploy.** For hosted MT5, the last step is starting the Windows worker. Once it checks in, the investor-password form can become available and we can test with an MT5 demo account. how i do not underatdn what is toping yo u fros etting evvrythig once and fro all ? and why do i still get tgis message The EdgeAura API is not configured or is temporarily unavailable. Retry and why cant i sletect from the drop down and it remains , ad also the overview is hsowing nothinhga againg ?
+
+# EdgeAura — Multi-Platform Trading Account Synchronization
+
+Continue the existing EdgeAura project. Focus exclusively on Trading Accounts and automated trade synchronization.
+
+## 1. Architecture
+
+Build a modular multi-platform integration system.
+
+
+
+Use my personal PC as the initial synchronization server. Customers must connect directly through EdgeAura without installing terminals, EAs or connectors on their own devices.
+
+
+
+Make the synchronization worker portable so I can migrate it to a Windows VPS later without changing the customer interface or requiring account reconnection.
+
+
+
+Reuse the existing frontend, backend, authentication and database.
+
+## 2. Account connection UI
+
+Build a professional, responsive Connect Account modal containing:
+
+- Trading platform selection with official logos.
+- Broker or Prop Firm selection.
+- Searchable provider dropdown with logos.
+- Trading server selection or manual entry.
+- Trading account number.
+- Investor password for MT5.
+- Password visibility toggle.
+- Read-only security notice.
+- Connect Account button.
+- Connection verification and synchronization progress.
+
+Adapt authentication fields to each platform's actual requirements.
+
+
+
+Add connected account cards showing balance, equity, account type, connection status, last synchronization, manual sync, reconnect and disconnect.
+
+## 3. Provider directory
+
+Include these initial platforms:
+
+
+
+MT5, MT4, cTrader, TradeLocker, Match-Trader, DXtrade, Tradovate, NinjaTrader, TradingView and Interactive Brokers.
+
+
+
+Brokers:
+
+
+
+Exness, IC Markets, Pepperstone, XM, FP Markets, Tickmill, OANDA, FXTM, HFM, Vantage, FBS, Eightcap, AvaTrade, FXCM and Forex.com.
+
+
+
+Prop firms:
+
+
+
+FTMO, FundedNext, Goat Funded Trader, FundingPips, The5ers, Alpha Capital Group, E8 Markets, Topstep and Apex Trader Funding.
+
+
+
+Use official brand assets where permitted, stored locally with fallback icons. Verify actual platform compatibility. Include an Other Broker option.
+
+
+
+Clearly distinguish supported, untested and coming-soon integrations. Never simulate successful connections.
+
+## 4. Implement MT5 first
+
+Build a centralized MT5 worker using the official MetaTrader5 Python integration and isolated terminal instances.
+
+
+
+Support investor-password authentication, multiple accounts, historical trade imports, open positions, pending orders, balance, equity, commissions, swaps, SL/TP, entry and exit prices, timestamps and partial closures.
+
+
+
+Implement automatic synchronization, deduplication, reconnection, heartbeat and historical reconciliation.
+
+
+
+Send normalized records to the existing journal and analytics system.
+
+
+
+Use a secure outbound connection from my PC to the hosted backend. Do not expose my personal computer directly to the public internet.
+
+## 5. Future integrations
+
+Create a lightweight shared adapter interface for additional platforms using their official APIs, OAuth or read-only credentials.
+
+
+
+Do not implement every platform in this task. Prioritize MT5 and prepare the remaining integrations for incremental implementation.
+
+## 6. Security
+
+- Read-only access exclusively.
+- Reject credentials granting trading permissions.
+- Encrypt credentials at rest and in transit.
+- Never expose credentials in logs, frontend responses or Git.
+- Enforce strict customer data isolation.
+- Support credential revocation and deletion.
+- Never execute, modify or close real trades.
+- Respect broker and prop firm API restrictions.
+
+## 7. Execution constraints
+
+Inspect only relevant files. Reuse existing components. Avoid unrelated refactoring, new paid services and unnecessary dependencies.
+
+
+
+Preserve existing journal, analytics, charts and backtesting functionality.
+
+
+
+Provide exact PC setup instructions for my current operating system. If native MT5 integration requires Windows, clearly document that requirement.
+
+
+
+Test the MT5 integration with demo accounts when credentials are available. Otherwise mark it as awaiting live validation.
+
+
+
+Run targeted tests, update PROGRESS.md and stop after this milestone.
+
+
+
+Report only:
+
+- Implemented features.
+- Changed files.
+- Setup commands.
+- Test results.
+- Remaining blockers.
+
+Keep your response concise.

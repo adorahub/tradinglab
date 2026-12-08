@@ -17,7 +17,7 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel, Field, SecretStr, StringConstraints
 
 from .connection_security import secure_transport
-from .hosted_secrets import hosted_cipher
+from .hosted_secrets import hosted_cipher, worker_token
 from .ingestion import Deal
 from .reconstruction import reconstruct
 
@@ -127,7 +127,7 @@ def available_platforms(actor: Owner, request: Request):
 
 
 def hosted_ready(request):
-    if request.url.scheme != "https" or hosted_cipher() is None:
+    if request.url.scheme != "https" or hosted_cipher() is None or worker_token() is None:
         return False
     with connection() as db:
         return db.execute("""SELECT 1 FROM connector.hosted_mt5_workers
@@ -162,7 +162,7 @@ def reconnect_hosted_account(identifier: UUID, body: HostedReconnect, request: R
         if not db.execute("SELECT 1 FROM connector.hosted_mt5 WHERE account_id=%s", (identifier,)).fetchone():
             raise HTTPException(404, "Hosted account not found")
         issue(db, identifier)
-        db.execute("UPDATE connector.hosted_mt5 SET encrypted_password=%s,next_poll=now() WHERE account_id=%s", (encrypted, identifier))
+        db.execute("UPDATE connector.hosted_mt5 SET encrypted_password=%s,next_poll=now(),lease_digest=NULL,lease_expires_at=NULL WHERE account_id=%s", (encrypted, identifier))
     return {"ok": True}
 
 
@@ -248,7 +248,7 @@ def account_action(identifier: UUID, action: Literal["sync", "rotate", "disconne
         hosted = db.execute("SELECT 1 FROM connector.hosted_mt5 WHERE account_id=%s", (identifier,)).fetchone()
         if action == "disconnect":
             if hosted:
-                db.execute("UPDATE connector.hosted_mt5 SET encrypted_password=NULL WHERE account_id=%s", (identifier,))
+                db.execute("UPDATE connector.hosted_mt5 SET encrypted_password=NULL,lease_digest=NULL,lease_expires_at=NULL WHERE account_id=%s", (identifier,))
             db.execute("UPDATE connector.credentials SET revoked_at=now() WHERE account_id=%s", (identifier,))
         elif action == "rotate":
             if hosted:

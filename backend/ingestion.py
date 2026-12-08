@@ -115,27 +115,30 @@ def ingest_batch(dsn, digest, batch):
             if not account:
                 raise HTTPException(401, "Connector credentials rejected")
             account_id = account[0]
-            cursor.executemany("""
-                INSERT INTO connector.deals
-                    (account_id, deal_ticket, order_ticket, position_identifier, broker_time_msc, data)
-                VALUES (%s, %s, %s, %s, %s, %s)
-                ON CONFLICT (account_id, deal_ticket) DO UPDATE SET
-                    order_ticket=excluded.order_ticket, position_identifier=excluded.position_identifier,
-                    broker_time_msc=excluded.broker_time_msc,
-                    data=connector.deals.data || jsonb_strip_nulls(excluded.data)
-                WHERE connector.deals.data IS DISTINCT FROM (connector.deals.data || jsonb_strip_nulls(excluded.data))
-                """, [
-                    (account_id, int(deal.deal_ticket), int(deal.order_ticket), int(deal.position_identifier),
-                     deal.broker_time_msc, Jsonb(deal.model_dump(exclude_none=True)))
-                    for deal in batch.deals
-                ])
-            inserted = cursor.rowcount if batch.deals else 0
-            cursor.execute("UPDATE connector.credentials SET last_seen_at = now() WHERE account_id = %s", (account_id,))
-            result = {"accepted": len(batch.deals), "inserted": inserted}
-            if batch.snapshot is not None or batch.progress is not None:
-                result["sync_request"] = update_sync(cursor, account_id, batch)
-            return result
+            return persist_batch(cursor, account_id, batch)
 
+
+def persist_batch(cursor, account_id, batch):
+    cursor.executemany("""
+        INSERT INTO connector.deals
+            (account_id, deal_ticket, order_ticket, position_identifier, broker_time_msc, data)
+        VALUES (%s, %s, %s, %s, %s, %s)
+        ON CONFLICT (account_id, deal_ticket) DO UPDATE SET
+            order_ticket=excluded.order_ticket, position_identifier=excluded.position_identifier,
+            broker_time_msc=excluded.broker_time_msc,
+            data=connector.deals.data || jsonb_strip_nulls(excluded.data)
+        WHERE connector.deals.data IS DISTINCT FROM (connector.deals.data || jsonb_strip_nulls(excluded.data))
+        """, [
+            (account_id, int(deal.deal_ticket), int(deal.order_ticket), int(deal.position_identifier),
+             deal.broker_time_msc, Jsonb(deal.model_dump(exclude_none=True)))
+            for deal in batch.deals
+        ])
+    inserted = cursor.rowcount if batch.deals else 0
+    cursor.execute("UPDATE connector.credentials SET last_seen_at = now() WHERE account_id = %s", (account_id,))
+    result = {"accepted": len(batch.deals), "inserted": inserted}
+    if batch.snapshot is not None or batch.progress is not None:
+        result["sync_request"] = update_sync(cursor, account_id, batch)
+    return result
 
 def update_sync(cursor, account_id, batch):
     cursor.execute("INSERT INTO connector.sync_state(account_id) VALUES (%s) ON CONFLICT DO NOTHING", (account_id,))

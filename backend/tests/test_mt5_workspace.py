@@ -122,11 +122,14 @@ def test_hosted_worker_encryption_activity_and_disconnect(monkeypatch):
 
     from cryptography.fernet import Fernet
 
-    from backend.hosted_mt5_worker import advisory_lock, claim_account, sync
+    from backend.hosted_mt5_worker import process_job
+    from backend.integrations.mt5 import MT5Adapter
 
     dsn = os.environ["TRADELAB_TEST_DATABASE_URL"]
     monkeypatch.setenv("DATABASE_URL", dsn)
     cipher = Fernet(Fernet.generate_key())
+    token = "w" * 43
+    monkeypatch.setenv("EDGEAURA_MT5_WORKER_TOKEN", token)
     monkeypatch.setattr(accounts, "hosted_cipher", lambda: cipher)
     owner = uuid4()
     actor = [owner]
@@ -139,8 +142,11 @@ def test_hosted_worker_encryption_activity_and_disconnect(monkeypatch):
     try:
         client = TestClient(app, base_url="https://testserver")
         assert client.post("/api/accounts/hosted-mt5", json=body).status_code == 503
-        with psycopg.connect(dsn) as db:
-            db.execute("INSERT INTO connector.hosted_mt5_workers VALUES ('fixture-worker',now())")
+        assert client.post("/api/worker/mt5/claim", json={"worker_id": "fixture-one"}).status_code == 401
+        worker = TestClient(app, base_url="https://testserver/api/worker/mt5/",
+                            headers={"Authorization": "Bearer " + token})
+        claim = lambda name: worker.post("claim", json={"worker_id": name})
+        assert claim("fixture-one").json() == {"job": None}
         invalid = client.post("/api/accounts/hosted-mt5", json={**body, "investor_password": {"private": password}})
         assert invalid.status_code == 422 and password not in invalid.text
         response = client.post("/api/accounts/hosted-mt5", json=body)
@@ -149,22 +155,17 @@ def test_hosted_worker_encryption_activity_and_disconnect(monkeypatch):
         identifier = response.json()["id"]
         path = "/api/accounts/" + identifier
         assert client.get("/api/accounts").json()[0]["status"] == "awaiting"
-        with accounts.connection() as db:
-            config = db.execute("""SELECT c.*,h.encrypted_password, s.requested, a.currency FROM connector.credentials c
-                JOIN connector.hosted_mt5 h USING(account_id) JOIN connector.sync_state s USING(account_id)
-                JOIN public.trading_accounts a ON a.id=c.account_id WHERE c.account_id=%s""", (identifier,)).fetchone()
-        with accounts.connection() as worker, accounts.connection() as other_worker:
-            worker.autocommit = other_worker.autocommit = True
-            assert advisory_lock(worker, 'fixture-worker', 918057424)
-            assert not advisory_lock(other_worker, 'fixture-worker', 918057424)
-            claim = claim_account(worker)
-            assert str(claim["account_id"]) == identifier
-            other_worker.execute("UPDATE connector.hosted_mt5 SET next_poll=now() WHERE account_id=%s", (identifier,))
-            assert claim_account(other_worker) is None
-            assert advisory_lock(worker, identifier, 918057425, acquire=False)
-            assert str(claim_account(other_worker)["account_id"]) == identifier
-        assert password.encode() not in config["encrypted_password"]
-        assert cipher.decrypt(bytes(config["encrypted_password"])) == password.encode()
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(pool.map(claim, ("fixture-one", "fixture-two")))
+        assert all(response.status_code == 200 for response in responses)
+        jobs = [response.json()["job"] for response in responses if response.json()["job"] is not None]
+        assert len(jobs) == 1
+        job = jobs[0]
+        assert password not in str(job)
+        assert cipher.decrypt(job["encrypted_password"].encode()) == password.encode()
+        assert worker.post("finish", headers={"X-Sync-Lease": "x" * 43}).status_code == 409
         fill = SimpleNamespace(ticket=1, order=1, position_id=5, time_msc=1765160000000, symbol="EURUSD",
                                type=0, entry=0, reason=1, price=1.2, volume=0.1, profit=0,
                                commission=-0.5, swap=-0.23, fee=-0.1)
@@ -178,10 +179,12 @@ def test_hosted_worker_encryption_activity_and_disconnect(monkeypatch):
             initialize=initialize,
             account_info=lambda: SimpleNamespace(login=42, server="Fixture-MT5", currency="USD", trade_allowed=False,
                                                  balance=1000, equity=1002, profit=2),
+            terminal_info=lambda: SimpleNamespace(tradeapi_disabled=True),
             positions_get=lambda: (), orders_get=lambda: (), history_deals_get=lambda *_: (fill, ledger),
             history_orders_get=lambda *_: (), shutdown=lambda: None,
         )
-        sync(adapter, dsn, config, cipher, datetime(2025, 1, 1, tzinfo=timezone.utc), "terminal64.exe")
+        process_job(worker, MT5Adapter(adapter, "terminal64.exe"), job, cipher, datetime(2025, 1, 1, tzinfo=timezone.utc))
+        assert worker.post("finish", headers={"X-Sync-Lease": job["lease"]}).status_code == 409
         account = client.get("/api/accounts").json()[0]
         assert account["status"] == "connected"
         assert account["commission"] == -0.5 and account["swap"] == -0.23 and account["fee"] == -0.1
@@ -190,11 +193,21 @@ def test_hosted_worker_encryption_activity_and_disconnect(monkeypatch):
         actor[0] = uuid4()
         assert client.get(path + "/activity").status_code == 404
         actor[0] = owner
+        assert client.post(path + "/sync").status_code == 200
+        job = claim("fixture-one").json()["job"]
+        original_info = adapter.account_info
+        adapter.account_info = lambda: SimpleNamespace(**{**vars(original_info()), "trade_allowed": True})
+        process_job(worker, MT5Adapter(adapter, "terminal64.exe"), job, cipher, datetime(2025, 1, 1, tzinfo=timezone.utc))
+        assert client.get("/api/accounts").json()[0]["status"] == "error"
+        assert "Trading access detected" in client.get("/api/accounts").json()[0]["error"]
+        assert client.post(path + "/hosted-reconnect", json={"investor_password": password}).status_code == 200
+        job = claim("fixture-one").json()["job"]
         assert client.post(path + "/disconnect").status_code == 200
+        assert worker.post("finish", headers={"X-Sync-Lease": job["lease"]}).status_code == 409
         with accounts.connection() as db:
             assert db.execute("SELECT encrypted_password FROM connector.hosted_mt5 WHERE account_id=%s", (identifier,)).fetchone()["encrypted_password"] is None
     finally:
         app.dependency_overrides.pop(accounts.user_id, None)
         with psycopg.connect(dsn) as db:
-            db.execute("DELETE FROM connector.hosted_mt5_workers WHERE worker_id='fixture-worker'")
+            db.execute("DELETE FROM connector.hosted_mt5_workers WHERE worker_id IN ('fixture-one','fixture-two')")
             db.execute("DELETE FROM auth.users WHERE id=%s", (owner,))

@@ -100,61 +100,83 @@ balance and equity are point-in-time snapshots and may go stale while offline.
 
 ## Hosted MT5 investor login
 
-Hosted MT5 lets users enter their MT5 account number, exact server, account
-currency and investor password in EdgeAura. The operator supplies the Windows
-host. The user's own desktop can be off. The Connect Account form enables hosted
-login only when the API is on HTTPS and sees a recent worker heartbeat.
+Customers sign in to EdgeAura and enter an account number, broker-issued MT5
+server, account currency, and investor password. EdgeAura runs the terminal.
+Customers can trade on mobile without installing an EA on their device.
 
-1. Apply all migrations, including `202612080003_hosted_mt5_workers.sql`. Use the HTTPS
-   production API configuration above. Generate one Fernet key in a private
-   operator shell with the project environment active.
+### Prepare the hosted API
+
+1. Apply all migrations, including `202612080004_hosted_mt5_leases.sql`.
+   Deploy the API over HTTPS. On the API host, set the existing
+   `EDGEAURA_HOSTED_MT5_KEY` and a private `EDGEAURA_MT5_WORKER_TOKEN`.
+   Generate a worker token on the operator machine.
 
    ```bash
-   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+   python3 -c "import secrets; print(secrets.token_urlsafe(32))"
    ```
 
-   Store the result as `EDGEAURA_HOSTED_MT5_KEY` in the API and Windows worker
-   secret stores. Keep it outside PostgreSQL, source control and logs.
-2. On a dedicated Windows host, install a private MT5 desktop instance and
-   64-bit Python. Run the worker under a dedicated Windows user in a persistent
-   desktop session. Turn off terminal password remembering and external Python
-   trading in MT5 settings. Restrict access to the Windows profile and terminal
-   data directory. MT5 controls its local credential handling, which must be
-   verified on the deployment before use with customer accounts.
-3. From the repository on the Windows host, install the dependencies and start
-   the worker with `DATABASE_URL` and `EDGEAURA_HOSTED_MT5_KEY` injected from the
-   host's secret store. Replace the terminal path with the installed executable.
-   Use private database connectivity.
+   Store the token in your operator secret manager and the API project's
+   environment variables. The worker needs the same token and Fernet key.
+   Keep both out of Git and out of the frontend. If the Fernet key has been
+   disclosed, replace it before connecting accounts. Keep it stable during a
+   normal worker migration so existing credentials can still be decrypted.
+
+### Start the worker on your PC
+
+The current development machine reports Linux. The official MetaTrader5
+Python package uses a Windows terminal. Linux can host the website and API,
+but the worker needs an x64 Windows installation on your PC, a Windows VM,
+or a Windows VPS. There is no native Linux worker in this release. On Linux
+you can confirm your current OS with `uname -s`.
+
+1. On Windows, install Git, 64-bit Python 3.12, and MT5. Use a dedicated
+   Windows user and a separate portable terminal directory for each worker.
+   Keep it separate from your personal trading terminal. In MT5 **Tools →
+   Options → Expert Advisors**, enable **Disable automatic trading through
+   the external Python API**. Under **Server**, turn off password remembering
+   and startup credential retention. Verify terminal-side credential storage
+   with a demo account before serving customers. The worker rejects sessions
+   that report trading permission or leave the Python trading API enabled.
+2. In PowerShell, open your EdgeAura repository and run these commands. Replace
+   the terminal path with the actual portable terminal executable.
 
    ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt MetaTrader5
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt MetaTrader5
+   $env:EDGEAURA_WORKER_API_URL = 'https://edgeaura-api.vercel.app'
    $env:EDGEAURA_HOSTED_MT5_TERMINAL = 'C:\EdgeAura\MT5\terminal64.exe'
+   $env:EDGEAURA_HOSTED_MT5_WORKER_ID = 'my-pc-01'
    $env:EDGEAURA_HOSTED_MT5_HISTORY_FROM = '2025-01-01'
-   $env:EDGEAURA_HOSTED_MT5_WORKER_ID = 'mt5-worker-01'
+   $env:EDGEAURA_MT5_WORKER_TOKEN = [System.Net.NetworkCredential]::new('', (Read-Host 'Worker API token' -AsSecureString)).Password
+   $env:EDGEAURA_HOSTED_MT5_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Worker encryption key' -AsSecureString)).Password
    .\.venv\Scripts\python.exe -m backend.hosted_mt5_worker
    ```
 
-4. In EdgeAura choose **Connect Account → MetaTrader 5 · hosted investor login**.
-   Use an MT5 demo investor credential. Check balance, equity, open trades,
-   order history and broker activity against the terminal. Use a known charge
-   or swap-bearing trade to check that commission, swap and execution fee stay
-   separate. Disconnect and verify that the encrypted credential is deleted.
+   Keep the Windows session and worker running. Allow outbound HTTPS to the
+   EdgeAura API and allow MT5 to reach the broker. The worker opens no inbound
+   port and needs no PostgreSQL credentials. The terminal directory is locked
+   to prevent another EdgeAura process from using the same instance.
+3. Test via **Trading Accounts → Connect Account → MetaTrader 5** with a demo
+   investor login. Compare balance, equity, open positions, pending orders,
+   and recorded fills against MT5. Use **Sync history** and confirm the same
+   deal tickets are not duplicated. Disconnect and confirm uploads stop.
+4. To move to a VPS, stop the PC worker and repeat the Windows setup there
+   with the same API origin, Fernet key and worker token. Use a different
+   worker ID. Existing credentials and sync state stay on the hosted API's
+   database. An interrupted lease expires automatically.
 
-Hosted mode has application/database tests using an MT5-shaped fixture. Windows and real broker compatibility are awaiting validation. Each worker
-runs one terminal and processes accounts serially. Multiple workers can run
-against the same database. Give every worker a unique ID and its own Windows
-user profile and portable terminal directory. Connect workers using the direct
-database endpoint or **Session pooler**. The worker holds session-level
-PostgreSQL locks to prevent concurrent syncs for the same account, so transaction
-pooling is unsuitable. A worker crash releases its session locks, allowing
-another worker to pick up the account. Upgrade the API and workers together
-after applying the migration because workers now register individual heartbeats.
-Measure MT5 login time and history scans under representative load before
-opening registration to customers. Brokers may provide different history
-ranges and some order edits or standalone costs may be available only as balance
-operations. The activity ledger keeps standalone operations separate from
-trade-level costs because the broker may provide no trade linkage.
+### Coverage and limitations
 
-cTrader and other platforms are not enabled. cTrader uses its own read-only
-OAuth approval and does not use MT5 investor credentials.
+PostgreSQL schedules accounts and prevents concurrent worker claims. Each
+dedicated terminal reads one customer account per job. Transport and data
+isolation have fixture coverage. Windows terminal and broker behavior still
+require a live demo validation. Historic SL/TP values are only populated when
+the SDK or broker order exposes them. Separately booked charges appear in
+broker activity and stay separate from trade fees without a broker linkage.
+The history start is operator-configurable. Full rescans are suitable for early
+validation and require capacity testing before public rollout.
+
+Provider links document platform availability for particular entities or
+regions. They do not establish the right to use a remote sync service.
+Check the broker's terms, location restrictions, and the platform assigned
+to the specific account. Other platforms in the directory are coming soon.

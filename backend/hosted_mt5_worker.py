@@ -1,181 +1,87 @@
-"""Run on a dedicated Windows MT5 host. Reads one account at a time."""
+"""Windows-only MT5 worker. The workstation makes outbound HTTPS requests only."""
 import os
+import re
 import time
+from contextlib import closing
 from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
 
-import psycopg
-from psycopg.rows import dict_row
+import httpx
 
 from .hosted_secrets import hosted_cipher
-from .ingestion import Batch, ingest_batch
+from .integrations.base import AccountAccess, ReadOnlyAdapter, SyncFailure
+from .integrations.mt5 import MT5Adapter
 
 
-def level(value):
-    return value if value else None
+def send(client, path, *, lease=None, payload=None):
+    headers = {"X-Sync-Lease": lease} if lease else None
+    response = client.post(path, json=payload, headers=headers)
+    response.raise_for_status()
+    return response.json()
 
 
-def deal_record(deal, order):
-    return {
-        "deal_ticket": str(deal.ticket), "order_ticket": str(deal.order),
-        "position_identifier": str(deal.position_id), "broker_time_msc": deal.time_msc,
-        "symbol": deal.symbol, "deal_type": deal.type, "entry": deal.entry, "reason": deal.reason,
-        "price": deal.price, "volume": deal.volume, "profit": deal.profit, "commission": deal.commission,
-        "swap": deal.swap, "fee": deal.fee, "stop_loss": level(getattr(deal, "sl", None)),
-        "take_profit": level(getattr(deal, "tp", None)), "order_kind": order.type if order else None,
-        "order_placed_msc": level(order.time_setup_msc) if order else None,
-        "order_done_msc": level(order.time_done_msc) if order else None,
-    }
-
-
-def snapshot_record(account, positions, orders):
-    pending = [order for order in orders if 2 <= order.type <= 7]
-    return {
-        "balance": account.balance, "equity": account.equity, "floating": account.profit,
-        "positions_complete": len(positions) <= 150, "orders_complete": len(pending) <= 150,
-        "positions": [{
-            "ticket": str(item.ticket), "identifier": str(item.identifier), "symbol": item.symbol,
-            "kind": item.type, "volume": item.volume, "opened_msc": item.time_msc,
-            "updated_msc": level(item.time_update_msc), "entry_price": item.price_open,
-            "current_price": item.price_current, "stop_loss": level(item.sl), "take_profit": level(item.tp),
-            "profit": item.profit, "swap": item.swap,
-        } for item in positions[:150]],
-        "orders": [{
-            "ticket": str(item.ticket), "symbol": item.symbol, "kind": item.type,
-            "volume": item.volume_current, "placed_msc": item.time_setup_msc, "price": item.price_open,
-            "stop_limit_price": level(item.price_stoplimit), "stop_loss": level(item.sl),
-            "take_profit": level(item.tp),
-        } for item in pending[:150]],
-    }
-
-
-class PollError(Exception):
-    """Safe message for the account owner."""
-
-
-class CredentialRejected(PollError):
-    """Clear credentials and wait for the owner to reconnect."""
-
-
-def sync(mt5, dsn, config, cipher, start, terminal):
+def process_job(client, adapter: ReadOnlyAdapter, job, cipher, start):
+    lease = job["lease"]
+    outcome = None
     try:
-        password = cipher.decrypt(bytes(config["encrypted_password"])).decode()
-        if not mt5.initialize(terminal, login=int(config["broker_login"]), server=config["broker_server"],
-                              password=password, timeout=15000, portable=True):
-            if mt5.last_error()[0] == -6:
-                raise CredentialRejected("MT5 rejected the login. Reconnect with the correct investor password.")
-            raise PollError("MT5 could not connect. Check the account server and worker availability.")
-        account = mt5.account_info()
-        if not account or str(account.login) != config["broker_login"] or account.server != config["broker_server"]:
-            raise PollError("MT5 did not confirm the requested account and server.")
-        if account.trade_allowed:
-            raise CredentialRejected("Trading permissions detected. Reconnect with a read-only investor password.")
-        if account.currency != config["currency"]:
-            raise PollError("The reported account currency differs from the one entered at setup.")
-        positions, orders = mt5.positions_get(), mt5.orders_get()
-        now = datetime.now(timezone.utc)
-        deals, history_orders = mt5.history_deals_get(start, now), mt5.history_orders_get(start, now)
-        if any(item is None for item in (positions, orders, deals, history_orders)):
-            raise PollError("MT5 could not read the account snapshot or history.")
-        confirmed = mt5.account_info()
-        if not confirmed or confirmed.login != account.login or confirmed.server != account.server:
-            raise PollError("The active account changed during synchronization.")
-        by_ticket = {order.ticket: order for order in history_orders}
-        snapshot = snapshot_record(account, positions, orders)
-        scan_id = time.time_ns() // 1_000_000
-        for offset in range(0, max(len(deals), 1), 100):
-            page = deals[offset:offset + 100]
-            result = ingest_batch(dsn, bytes(config["token_digest"]), Batch(
-                broker_login=config["broker_login"], broker_server=config["broker_server"], currency=config["currency"],
-                deals=[deal_record(deal, by_ticket.get(deal.order)) for deal in page],
-                snapshot=snapshot if offset == 0 else None,
-                progress={"generation": config["requested"], "received": offset + len(page),
-                          "total": len(deals), "history_from": int(start.timestamp()), "scan_id": scan_id},
-            ))
-            if result.get("sync_request") != config["requested"]:
-                break
-    finally:
-        mt5.shutdown()
+        access = AccountAccess(job["broker_login"], job["broker_server"], job["currency"],
+                               cipher.decrypt(job["encrypted_password"].encode("ascii")).decode())
+        with closing(adapter.pull(access, start, job["requested"])) as batches:
+            for batch in batches:
+                reply = send(client, "batch", lease=lease, payload=batch.model_dump(mode="json"))
+                if reply.get("sync_request") != job["requested"]:
+                    break
+    except SyncFailure as exc:
+        outcome = {"code": str(exc)}
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code in (401, 409):
+            return
+        outcome = {"code": "unavailable"}
+    except Exception:
+        outcome = {"code": "unavailable"}
+    send(client, "finish", lease=lease, payload=outcome)
 
 
-def advisory_lock(db, key, namespace, acquire=True):
-    query = ("SELECT pg_try_advisory_lock(hashtextextended(%s,%s)) AS locked" if acquire else
-             "SELECT pg_advisory_unlock(hashtextextended(%s,%s)) AS locked")
-    return db.execute(query, (str(key), namespace)).fetchone()["locked"]
-
-
-def claim_account(db):
-    candidates = db.execute("""SELECT account_id FROM connector.hosted_mt5
-        WHERE encrypted_password IS NOT NULL AND next_poll <= now()
-        ORDER BY next_poll,account_id LIMIT 32""").fetchall()
-    for row in candidates:
-        identifier = row["account_id"]
-        if not advisory_lock(db, identifier, 918057425):
-            continue
-        config = None
+def run(client, adapter, cipher, start, worker_id):
+    while True:
         try:
-            config = db.execute("""WITH claimed AS (
-                    UPDATE connector.hosted_mt5 SET next_poll=now()+interval '30 seconds'
-                    WHERE account_id=%s AND encrypted_password IS NOT NULL AND next_poll <= now()
-                    RETURNING account_id,encrypted_password
-                )
-                SELECT h.account_id,h.encrypted_password,c.token_digest,c.broker_login,c.broker_server,
-                       a.currency,s.requested
-                FROM claimed h
-                JOIN connector.credentials c ON h.account_id=c.account_id
-                JOIN public.trading_accounts a ON a.id=h.account_id
-                JOIN connector.sync_state s ON s.account_id=h.account_id
-                WHERE c.revoked_at IS NULL""", (identifier,)).fetchone()
-        finally:
-            if config is None:
-                advisory_lock(db, identifier, 918057425, acquire=False)
-        if config is not None:
-            return config
-    return None
+            job = send(client, "claim", payload={"worker_id": worker_id})["job"]
+            if job:
+                process_job(client, adapter, job, cipher, start)
+            else:
+                time.sleep(5)
+        except (httpx.HTTPError, ValueError, KeyError):
+            print("Worker could not complete its HTTPS request. Retrying.", flush=True)
+            time.sleep(10)
 
 
-def run(mt5, dsn, cipher, start, terminal, worker_id):
-    # Keep this session open. PostgreSQL releases its locks if the worker exits.
-    with psycopg.connect(dsn, autocommit=True, connect_timeout=5, row_factory=dict_row) as db:
-        if not advisory_lock(db, worker_id, 918057424):
-            raise SystemExit("This hosted MT5 worker ID is already running.")
-        last_heartbeat = None
-        while True:
-            if last_heartbeat is None or time.monotonic() - last_heartbeat >= 15:
-                db.execute("""INSERT INTO connector.hosted_mt5_workers(worker_id,last_seen_at) VALUES (%s,now())
-                    ON CONFLICT (worker_id) DO UPDATE SET last_seen_at=excluded.last_seen_at""", (worker_id,))
-                last_heartbeat = time.monotonic()
-            config = claim_account(db)
-            if not config:
-                time.sleep(3)
-                continue
-            try:
-                sync(mt5, dsn, config, cipher, start, terminal)
-            except Exception as exc:
-                message = str(exc) if isinstance(exc, PollError) else "The hosted MT5 worker could not read or save this account."
-                if isinstance(exc, CredentialRejected):
-                    db.execute("""UPDATE connector.hosted_mt5 h SET encrypted_password=NULL FROM connector.credentials c
-                        WHERE h.account_id=%s AND c.account_id=h.account_id AND c.token_digest=%s
-                        AND h.encrypted_password=%s""",
-                               (config["account_id"], config["token_digest"], config["encrypted_password"]))
-                db.execute("""UPDATE connector.sync_state s SET error=%s FROM connector.credentials c
-                    WHERE s.account_id=%s AND c.account_id=s.account_id AND c.revoked_at IS NULL
-                    AND c.token_digest=%s AND s.requested=%s""",
-                           (message, config["account_id"], config["token_digest"], config["requested"]))
-            finally:
-                advisory_lock(db, config["account_id"], 918057425, acquire=False)
-
-
-if __name__ == "__main__":
+def main():
+    if os.name != "nt":
+        raise SystemExit("The official MT5 SDK requires Windows for this worker.")
+    import msvcrt
     import MetaTrader5 as mt5
 
     cipher = hosted_cipher()
-    if cipher is None:
-        raise SystemExit("Set EDGEAURA_HOSTED_MT5_KEY to the same Fernet key as the API.")
+    endpoint = urlsplit(os.environ.get("EDGEAURA_WORKER_API_URL", ""))
+    token = os.environ.get("EDGEAURA_MT5_WORKER_TOKEN", "")
+    if not cipher or endpoint.scheme != "https" or not endpoint.hostname or endpoint.username or endpoint.password or endpoint.path not in {"", "/"} or endpoint.query or endpoint.fragment or not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        raise SystemExit("Set the worker API HTTPS origin, worker token and shared encryption key.")
     start = datetime.fromisoformat(os.environ.get("EDGEAURA_HOSTED_MT5_HISTORY_FROM", "2025-01-01")).replace(tzinfo=timezone.utc)
-    terminal = os.environ["EDGEAURA_HOSTED_MT5_TERMINAL"]
-    if not os.path.isfile(terminal):
-        raise SystemExit("EDGEAURA_HOSTED_MT5_TERMINAL must point to a dedicated terminal64.exe.")
-    worker_id = os.environ.get("EDGEAURA_HOSTED_MT5_WORKER_ID", "").strip()
-    if not 0 < len(worker_id) <= 120:
-        raise SystemExit("Set EDGEAURA_HOSTED_MT5_WORKER_ID to a unique name for this terminal.")
-    run(mt5, os.environ["DATABASE_URL"], cipher, start, terminal, worker_id)
+    terminal = Path(os.environ.get("EDGEAURA_HOSTED_MT5_TERMINAL", "")).resolve()
+    worker_id = os.environ.get("EDGEAURA_HOSTED_MT5_WORKER_ID", "")
+    if not terminal.is_file() or terminal.name.lower() != "terminal64.exe" or not re.fullmatch(r"[A-Za-z0-9_.-]{1,120}", worker_id):
+        raise SystemExit("Set a dedicated terminal64.exe path and unique worker ID.")
+    with (terminal.parent / ".edgeaura-worker.lock").open("a+b") as lock:
+        lock.seek(0)
+        try:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            raise SystemExit("Another EdgeAura worker is using this terminal directory.") from None
+        with httpx.Client(base_url=endpoint.geturl().rstrip("/") + "/api/worker/mt5/",
+                          headers={"Authorization": "Bearer " + token}, timeout=20, trust_env=False) as client:
+            run(client, MT5Adapter(mt5, str(terminal)), cipher, start, worker_id)
+
+
+if __name__ == "__main__":
+    main()

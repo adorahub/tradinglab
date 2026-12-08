@@ -1,7 +1,7 @@
 # EdgeAura hosted investor login deployment
 
 The public web application and API run together on a Linux Docker host.
-A Windows worker connects to Supabase independently. Customers connect from
+A Windows worker polls the public API over HTTPS. Customers connect from
 EdgeAura over HTTPS and do not install MT5 themselves.
 
 1. Apply the database migrations in filename order.
@@ -10,7 +10,8 @@ EdgeAura over HTTPS and do not install MT5 themselves.
    redirect URL to the public EdgeAura origin.
 3. On the Docker host, provide a private environment file with
    `EDGEAURA_DOMAIN` (hostname only), `DATABASE_URL`, `EDGEAURA_SUPABASE_URL`,
-   `EDGEAURA_SUPABASE_PUBLISHABLE_KEY` and `EDGEAURA_HOSTED_MT5_KEY`. The
+   `EDGEAURA_SUPABASE_PUBLISHABLE_KEY`, `EDGEAURA_HOSTED_MT5_KEY`, and
+   `EDGEAURA_MT5_WORKER_TOKEN`. The
    database URL and encryption key belong in operator secret storage. Only
    the Supabase URL and publishable key are passed to the frontend build.
 4. From the repository root on the Linux host run
@@ -18,7 +19,7 @@ EdgeAura over HTTPS and do not install MT5 themselves.
    Caddy serves the website, obtains TLS for the hostname, and proxies
    `/api/*`. PostgreSQL and FastAPI have no published container ports.
 5. Configure a Windows host using the [hosted MT5 worker instructions](../connector/README.md#hosted-mt5-investor-login).
-   Use the same encryption key as the API and give the worker a unique ID.
+   Use the same worker token and encryption key as the API and give the worker a unique ID.
 6. Register on the HTTPS site and open **Trading Accounts → Connect Account**.
    Start with an MT5 demo investor login. Verify sync against the terminal
    before asking customers to connect actual accounts.
@@ -47,7 +48,8 @@ directory to the repository root (`./`) and the framework to **FastAPI**.
 Keep your existing Vite project rooted at `frontend`.
 
 On the new API project only, set `DATABASE_URL`, `EDGEAURA_SUPABASE_URL`,
-`EDGEAURA_SUPABASE_PUBLISHABLE_KEY`, and `EDGEAURA_HOSTED_MT5_KEY`. These
+`EDGEAURA_SUPABASE_PUBLISHABLE_KEY`, `EDGEAURA_HOSTED_MT5_KEY`, and
+`EDGEAURA_MT5_WORKER_TOKEN`. These
 values are in the private backend settings, not the frontend settings. Set
 `EDGEAURA_CONNECTOR_URL` to the frontend HTTPS origin followed by
 `/api/connector/deals` (for the existing deployment,

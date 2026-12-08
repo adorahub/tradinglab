@@ -1,3 +1,5 @@
+import { tradingPlatforms, type AccountProvider } from './accountProviders'
+import ProviderPicker from './ProviderPicker'
 import { useRef, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { useQuery } from '@tanstack/react-query'
@@ -48,6 +50,14 @@ function TerminalRecords({ account, session }: { account: MT5Account; session: S
   </div>
 }
 
+function InvestorPassword({ visible, toggle }: { visible: boolean; toggle: () => void }) {
+  return <>
+    <label>MT5 investor password<input name="investor_password" type={visible ? 'text' : 'password'} autoComplete="new-password" maxLength={256} required /></label>
+    <button type="button" className="quiet" aria-pressed={visible} onClick={toggle}>{visible ? 'Hide investor password' : 'Show investor password'}</button>
+    <p className="mt5-muted"><ShieldCheck size={14} /> Use only your broker’s investor password. EdgeAura encrypts it and uses it to read trades and balances.</p>
+  </>
+}
+
 export default function AccountConnections({ session }: { session: Session }) {
   const modal = useRef<HTMLDialogElement>(null)
   const [legacy, setLegacy] = useState<MT5Account | null>(null)
@@ -59,11 +69,14 @@ export default function AccountConnections({ session }: { session: Session }) {
   const [error, setError] = useState('')
   const [copy, setCopy] = useState(false)
   const [showToken, setShowToken] = useState(false)
-  const [platform, setPlatform] = useState('mt5')
+  const [platform, setPlatform] = useState('mt5-hosted')
+  const [provider, setProvider] = useState<AccountProvider>()
+  const [showPassword, setShowPassword] = useState(false)
+  const platformDetails = tradingPlatforms.find(item => item.id === platform)
   const platforms = useQuery({
     queryKey: ['account-platforms', session.user.id],
     queryFn: ({ signal }) => accountApi<{ mt5_hosted: boolean }>(session, '/platforms', { signal }),
-    retry: false,
+    retry: false, refetchInterval: 10000,
   })
   const query = useQuery({
     queryKey: accountKey(session.user.id),
@@ -74,7 +87,9 @@ export default function AccountConnections({ session }: { session: Session }) {
 
   function open(next: typeof mode, account?: MT5Account) {
     setMode(next)
-    setPlatform('mt5')
+    setPlatform(account ? 'mt5' : 'mt5-hosted')
+    setProvider(undefined)
+    setShowPassword(false)
     setSelected(account ?? null)
     setLegacy(next === 'connect' ? account ?? null : null)
     setPairing(null)
@@ -104,6 +119,7 @@ export default function AccountConnections({ session }: { session: Session }) {
 
   function connect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (platform !== 'mt5' && (platform !== 'mt5-hosted' || !platforms.data?.mt5_hosted || provider?.mt5 === 'different-platform')) return
     const values = new FormData(event.currentTarget)
     const body = Object.fromEntries(values)
     void perform(async () => {
@@ -159,6 +175,8 @@ export default function AccountConnections({ session }: { session: Session }) {
             {account.last_seen_at && <small>Terminal heartbeat {dateLabel(account.last_seen_at)}{account.status === 'disconnected' ? ' · Stored values may be stale' : ''}</small>}
             {progress && <><span>History {account.received}/{account.total} deals received</span>
               {Boolean(account.total) && <progress value={account.received ?? 0} max={account.total ?? 1} aria-label={'History sync for ' + account.label} />}</>}
+            {account.hosted && account.status === 'awaiting' && <span>Waiting for EdgeAura to verify your read-only login.</span>}
+            {account.hosted && account.status === 'awaiting' && <button type="button" className="quiet" disabled={query.isFetching} onClick={() => query.refetch()}>Check connection</button>}
             {account.status === 'synchronizing' && !progress && <span>Waiting for the connector to acknowledge the history request.</span>}
             {account.error && <p role="alert">{account.error}</p>}
           </div>
@@ -199,24 +217,26 @@ export default function AccountConnections({ session }: { session: Session }) {
         <p role="status">{pairedAccount ? labels[pairedAccount.status] : 'Awaiting terminal'}{pairedAccount?.last_seen_at ? ' · ' + dateLabel(pairedAccount.last_seen_at) : ''}</p>
         <button className="quiet" disabled={query.isFetching} onClick={() => query.refetch()}>Check connection</button>
       </div> : mode === 'connect' ? <form key={legacy?.id ?? 'new'} className="mt5-form" onSubmit={connect}>
-        <label>Platform<select value={platform} onChange={event => setPlatform(event.target.value)}>
+        <label>Platform<select value={platform} disabled={busy} onChange={event => { setPlatform(event.target.value); setShowPassword(false) }}>
+          {!legacy && tradingPlatforms.map(item => <option key={item.id} value={item.id}>{item.label} · {item.id === 'mt5-hosted' ? 'hosted investor login' : item.status}</option>)}
           <option value="mt5">MetaTrader 5 · terminal connector</option>
-          {!legacy && <><option value="mt5-hosted">MetaTrader 5 · hosted investor login</option><option value="ctrader">cTrader</option><option value="other">Other platform</option></>}
         </select></label>
-        {(platform === 'ctrader' || platform === 'other') ? <p className="mt5-muted">{platform === 'ctrader'
+        {platformDetails && <p className="mt5-provider-summary"><span className="mt5-brand-mark" aria-hidden="true">{platformDetails.mark}</span><span>{platformDetails.label}<br />{platformDetails.status}</span></p>}
+        {platform !== 'mt5-hosted' && platform !== 'mt5' ? <p className="mt5-muted">{platform === 'ctrader'
           ? 'cTrader requires read-only authorization through cTrader. This integration is unavailable.'
-          : 'Other platforms require a supported broker connection. No additional providers are available.'}</p>
+          : 'This platform is coming soon. EdgeAura does not accept credentials for it yet.'}</p>
           : platform === 'mt5-hosted' && platforms.isError ? <p className="mt5-muted" role="alert">Could not check hosted MT5 availability. <button type="button" className="quiet" onClick={() => platforms.refetch()}>Retry connection check</button></p>
           : platform === 'mt5-hosted' && !platforms.data?.mt5_hosted ? <p className="mt5-muted">{platforms.isPending ? 'Checking hosted availability…' : 'Hosted MT5 is unavailable on this instance. It requires HTTPS and a configured Windows worker.'}</p>
           : <>
         <label>Nickname<input name="label" maxLength={80} required defaultValue={legacy?.label} placeholder="My MT5 account" /></label>
         <label>Account category<select name="category" defaultValue={legacy?.category ?? 'demo'}>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label>Broker<input name="broker" maxLength={120} required defaultValue={legacy?.broker} /></label>
+        {platform === 'mt5-hosted' ? <ProviderPicker provider={provider} onSelect={setProvider} /> : <label>Broker<input name="broker" maxLength={120} required defaultValue={legacy?.broker} /></label>}
+        {provider?.mt5 !== 'different-platform' && <>
         <label>MT5 account number<input name="broker_login" inputMode="numeric" pattern="[1-9][0-9]{0,19}" required /></label>
         <label>Exact MT5 server<input name="broker_server" maxLength={120} required placeholder="As shown in MetaTrader" /></label>
         <label>Account currency<input name="currency" maxLength={3} pattern="[A-Z]{3}" defaultValue={legacy?.currency ?? 'USD'} required /></label>
-        {platform === 'mt5-hosted' && <label>MT5 investor password<input name="investor_password" type="password" autoComplete="off" maxLength={256} required /></label>}
-        <button className="mt5-primary" disabled={busy}>{platform === 'mt5-hosted' ? 'Connect read-only account' : busy ? 'Creating token…' : 'Generate connector token'}</button></>}
+        {platform === 'mt5-hosted' && <InvestorPassword visible={showPassword} toggle={() => setShowPassword(!showPassword)} />}
+        <button className="mt5-primary" disabled={busy}>{platform === 'mt5-hosted' ? (busy ? 'Connecting…' : 'Connect Account') : busy ? 'Creating token…' : 'Generate connector token'}</button></>}</>}
       </form> : mode === 'rename' && selected ? <form className="mt5-form" onSubmit={event => {
         event.preventDefault()
         const values = new FormData(event.currentTarget)
@@ -234,7 +254,7 @@ export default function AccountConnections({ session }: { session: Session }) {
           close()
           setNotice('Reconnect queued. Waiting for MT5.')
         })
-      }}><label>MT5 investor password<input name="investor_password" type="password" autoComplete="off" maxLength={256} required /></label><button className="mt5-primary" disabled={busy}>Reconnect read-only account</button></form>
+      }}><InvestorPassword visible={showPassword} toggle={() => setShowPassword(!showPassword)} /><button className="mt5-primary" disabled={busy}>Reconnect read-only account</button></form>
       : selected && <div className="mt5-pairing"><p>{mode === 'disconnect' ? (selected.hosted ? 'The saved investor credential will be deleted. Synced records stay in your account.' : 'The existing token will stop working. Synced records stay in your account.') : 'The existing token will stop working immediately. Paste the replacement token into the EA.'}</p>
         <button className="mt5-primary" disabled={busy} onClick={() => action(selected, mode === 'disconnect' ? 'disconnect' : 'rotate')}>{mode === 'disconnect' ? 'Revoke and disconnect' : 'Replace token'}</button></div>}
     </dialog>

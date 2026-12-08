@@ -91,3 +91,18 @@ PostgreSQL schedules due accounts and prevents two workers from polling the
 same account at once. Several isolated Windows terminal instances can share the
 queue. Database concurrency is covered by integration tests. Hosted Windows,
 real broker compatibility, capacity and public deployment remain unverified.
+
+## Multi-platform account connection milestone
+
+The signed-in Connect Account modal defaults to hosted MT5, with a searchable
+broker and prop-firm directory, manual provider and server entry, permission
+notice, password visibility and queued verification status. The directory
+distinguishes provider-documented MT5 availability from EdgeAura live sync
+validation. Other platforms show coming-soon states.
+
+The read-only MT5 adapter and Windows worker now use outbound HTTPS instead of
+a database login on the workstation. The API stores encrypted credentials and
+uses expiring account leases to isolate synchronization and fence off stale
+workers. Existing account IDs, credentials and journal records survive a move
+to a new worker using the same API and encryption key. Broker demo verification
+and Windows deployment remain pending.
