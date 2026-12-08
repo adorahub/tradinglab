@@ -23,6 +23,10 @@ class Lifecycle:
     weighted_exits: Decimal = ZERO
     profit: Decimal = ZERO
     costs: Decimal = ZERO
+    commission: Decimal = ZERO
+    swap: Decimal = ZERO
+    fee: Decimal = ZERO
+    exit_fills: list[dict] = field(default_factory=list)
     deal_tickets: list[str] = field(default_factory=list)
 
     @property
@@ -65,7 +69,9 @@ def reconstruct(deals: list[Deal]) -> list[Lifecycle]:
             price = Decimal(str(deal.price))
             profit = Decimal(str(deal.profit))
             swap = Decimal(str(deal.swap))
-            costs = Decimal(str(deal.commission)) + Decimal(str(deal.fee))
+            commission = Decimal(str(deal.commission))
+            fee = Decimal(str(deal.fee))
+            costs = commission + fee
             if not position or position == "0" or not deal.symbol or volume <= 0:
                 raise ValueError("Missing position fields on deal " + deal.deal_ticket)
             current = active.get(position)
@@ -82,6 +88,9 @@ def reconstruct(deals: list[Deal]) -> list[Lifecycle]:
                 current.weighted_entries += volume * price
                 current.profit += profit
                 current.costs += costs + swap
+                current.commission += commission
+                current.swap += swap
+                current.fee += fee
                 current.deal_tickets.append(deal.deal_ticket)
                 continue
             if current is None or side == current.direction:
@@ -94,11 +103,20 @@ def reconstruct(deals: list[Deal]) -> list[Lifecycle]:
 
             closing = min(current.remaining, volume)
             opening = volume - closing
-            exit_cost = costs * closing / volume
+            exit_commission = commission * closing / volume
+            exit_fee = fee * closing / volume
+            exit_cost = exit_commission + exit_fee
             current.exited_volume += closing
             current.weighted_exits += closing * price
             current.profit += profit
             current.costs += exit_cost + swap
+            current.commission += exit_commission
+            current.swap += swap
+            current.fee += exit_fee
+            current.exit_fills.append({
+                "time_msc": deal.broker_time_msc, "price": float(price), "volume": float(closing),
+                "net": float(profit + exit_cost + swap), "deal_ticket": deal.deal_ticket,
+            })
             current.deal_tickets.append(deal.deal_ticket)
             if current.remaining == 0:
                 current.closed_msc = deal.broker_time_msc
@@ -107,7 +125,7 @@ def reconstruct(deals: list[Deal]) -> list[Lifecycle]:
                 replacement = Lifecycle(
                     position, deal.symbol, side, deal.broker_time_msc,
                     entered_volume=opening, weighted_entries=opening * price,
-                    costs=costs - exit_cost, deal_tickets=[deal.deal_ticket],
+                    costs=costs - exit_cost, commission=commission - exit_commission, fee=fee - exit_fee, deal_tickets=[deal.deal_ticket],
                 )
                 active[position] = replacement
                 lifecycles.append(replacement)

@@ -3,6 +3,7 @@ WORKDIR /app
 COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home app && mkdir /data && chown app /data
 COPY backend ./backend
+COPY connector ./connector
 ENV TRADELAB_DEMO_DB=/data/tradelab-demo.sqlite3
 USER app
 EXPOSE 8010

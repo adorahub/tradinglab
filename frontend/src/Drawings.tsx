@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 
 export type Point = { time: number; price: number }
-const tools = ['Trendline', 'Horizontal line', 'Horizontal ray', 'Vertical line', 'Rectangle', 'Fib retracement', 'Fib extension', 'Parallel channel', 'Long position', 'Short position', 'Measurement', 'Text'] as const
+const tools = ['Trendline', 'Extended trendline', 'Arrow', 'Brush', 'Highlight', 'Horizontal line', 'Horizontal ray', 'Vertical line', 'Rectangle', 'Rotated rectangle', 'Fib retracement', 'Fib extension', 'Fib fan', 'Parallel channel', 'Long position', 'Short position', 'Measurement', 'Price range', 'Date range', 'Text'] as const
 type Tool = typeof tools[number]
-export type Drawing = { id: string; kind: Tool; a: Point; b: Point; color: string; text: string; locked: boolean; hidden: boolean; ratio?: number; channelWidth?: number }
+export type Drawing = { id: string; kind: Tool; a: Point; b: Point; color: string; text: string; locked: boolean; hidden: boolean; ratio?: number; channelWidth?: number; stroke?: number; opacity?: number; dash?: string; points?: Point[]; timeframe?: number }
 export type Projection = {
   toScreen: (point: Point) => { x: number; y: number } | null
   fromScreen: (x: number, y: number, magnet: boolean) => Point | null
 }
 
-export default function Drawings({ projection, storageKey }: { projection: Projection | null; storageKey: string }) {
+export default function Drawings({ projection, storageKey, timeframe }: { projection: Projection | null; storageKey: string; timeframe: number }) {
   const [drawings, setDrawings] = useState<Drawing[]>(() => {
     try { return JSON.parse(localStorage.getItem(storageKey) ?? '[]') } catch { return [] }
   })
@@ -61,7 +61,8 @@ export default function Drawings({ projection, storageKey }: { projection: Proje
       if (drawing.locked) return
       drag.current = { drawing, origin: coordinate, mode }
     } else if (tool !== 'Pointer') {
-      const item: Drawing = { id: crypto.randomUUID(), kind: tool, a: coordinate, b: coordinate, color: '#6f93ff', text: 'Note', locked: false, hidden: false }
+      const item: Drawing = { id: crypto.randomUUID(), kind: tool, a: coordinate, b: coordinate, color: '#6f93ff', text: 'Note', locked: false, hidden: false,
+        ...(tool === 'Brush' || tool === 'Highlight' ? { points: [coordinate], stroke: tool === 'Highlight' ? 12 : 3, opacity: tool === 'Highlight' ? 0.28 : 1 } : {}) }
       drag.current = { drawing: item, origin: coordinate, mode: 'new' }
     } else return
     const item = drag.current.drawing
@@ -76,8 +77,11 @@ export default function Drawings({ projection, storageKey }: { projection: Proje
     if (!current || !coordinate) return
     const { drawing, origin, mode } = current
     const translate = (p: Point) => ({ time: p.time + coordinate.time - origin.time, price: p.price + coordinate.price - origin.price })
-    const next = mode === 'move' ? { ...drawing, a: translate(drawing.a), b: translate(drawing.b) }
-      : mode === 'a' ? { ...drawing, a: coordinate } : { ...drawing, b: coordinate }
+    const points = latest.current?.points
+    const next = mode === 'move' ? { ...drawing, a: translate(drawing.a), b: translate(drawing.b), points: drawing.points?.map(translate) }
+      : mode === 'a' ? { ...drawing, a: coordinate } : {
+        ...drawing, b: coordinate, points: points && points.length < 600 ? [...points, coordinate] : points,
+      }
     latest.current = next
     setDraft(next)
   }
@@ -100,7 +104,7 @@ export default function Drawings({ projection, storageKey }: { projection: Proje
   }
 
   function shape(item: Drawing) {
-    if (item.hidden || !projection) return
+    if (item.hidden || !projection || (item.timeframe !== undefined && item.timeframe !== timeframe)) return
     const a = projection.toScreen(item.a)
     const b = projection.toScreen(item.b)
     if (!a || !b) return
@@ -109,6 +113,42 @@ export default function Drawings({ projection, storageKey }: { projection: Proje
     const line = (x1: number | string, y1: number | string, x2: number | string, y2: number | string) => <line x1={x1} y1={y1} x2={x2} y2={y2} />
     let graphic
     switch (item.kind) {
+      case 'Extended trendline': {
+        const span = canvas.current?.clientWidth ?? 0
+        const slope = (b.y - a.y) / (b.x - a.x)
+        graphic = Math.abs(b.x - a.x) < 1 ? line(a.x, 0, a.x, '100%')
+          : line(0, a.y - slope * a.x, span, a.y + slope * (span - a.x))
+        break
+      }
+      case 'Arrow': {
+        const angle = Math.atan2(b.y - a.y, b.x - a.x)
+        const wing = (offset: number) => line(b.x, b.y, b.x - 12 * Math.cos(angle + offset), b.y - 12 * Math.sin(angle + offset))
+        graphic = <>{line(a.x, a.y, b.x, b.y)}{wing(.45)}{wing(-.45)}</>
+        break
+      }
+      case 'Brush':
+      case 'Highlight': {
+        const points = item.points?.map(projection.toScreen).filter(point => point !== null) ?? []
+        graphic = <polyline points={points.map(point => point.x + ',' + point.y).join(' ')} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        break
+      }
+      case 'Rotated rectangle': {
+        const length = Math.max(2, Math.hypot(b.x - a.x, b.y - a.y))
+        const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
+        const thickness = Math.max(12, length * .35)
+        graphic = <rect x={a.x} y={a.y - thickness / 2} width={length} height={thickness}
+          transform={'rotate(' + angle + ' ' + a.x + ' ' + a.y + ')'} fill={item.color} fillOpacity=".13" />
+        break
+      }
+      case 'Fib fan':
+        graphic = [0.382, 0.5, 0.618].map(level => <g key={level}>{line(a.x, a.y, b.x, a.y + (b.y - a.y) * level)}</g>)
+        break
+      case 'Price range':
+        graphic = <>{line(a.x, a.y, a.x, b.y)}<text x={a.x + 6} y={b.y}>{(item.b.price - item.a.price).toPrecision(4)}</text></>
+        break
+      case 'Date range':
+        graphic = <>{line(a.x, a.y, b.x, a.y)}<text x={left + 4} y={a.y - 5}>{Math.round(Math.abs(item.b.time - item.a.time) / 60)} min</text></>
+        break
       case 'Horizontal line': graphic = line(0, a.y, '100%', a.y); break
       case 'Horizontal ray': graphic = line(a.x, a.y, b.x < a.x ? 0 : '100%', a.y); break
       case 'Vertical line': graphic = line(a.x, 0, a.x, '100%'); break
@@ -143,9 +183,10 @@ export default function Drawings({ projection, storageKey }: { projection: Proje
       case 'Text': graphic = <text x={a.x} y={a.y}>{item.text}</text>; break
       default: graphic = line(a.x, a.y, b.x, b.y)
     }
-    return <g key={item.id} className="drawing-object" stroke={item.color} onPointerDown={event => begin(event, item)}>
+    return <g key={item.id} className="drawing-object" stroke={item.color} opacity={item.opacity ?? 1} strokeDasharray={item.dash || undefined}
+      style={{ strokeWidth: item.stroke ?? 2 }} onPointerDown={event => begin(event, item)}>
       {graphic}
-      {item.id === selected && !item.locked && [a, b].slice(0, item.kind === 'Text' ? 1 : 2).map((anchor, index) =>
+      {item.id === selected && !item.locked && !item.points && [a, b].slice(0, item.kind === 'Text' ? 1 : 2).map((anchor, index) =>
         <circle key={index} cx={anchor.x} cy={anchor.y} r="5" fill={item.color} onPointerDown={event => begin(event, item, index ? 'b' : 'a')} />)}
     </g>
   }
@@ -170,6 +211,25 @@ export default function Drawings({ projection, storageKey }: { projection: Proje
         {active.kind === 'Parallel channel' &&
           <input aria-label="Channel width in price" type="number" step="any" disabled={active.locked} placeholder="Width in price" value={active.channelWidth ?? ''}
             onChange={event => update({ channelWidth: event.target.value ? Number(event.target.value) : undefined })} />}
+        <details className="drawing-appearance">
+          <summary className="quiet">Appearance</summary>
+          <div>
+            <label>Width <input type="number" min="1" max="24" value={active.stroke ?? 2} disabled={active.locked}
+              onChange={event => { if (event.target.validity.valid && event.target.value) update({ stroke: Number(event.target.value) }) }} /></label>
+            <label>Opacity <input type="range" min=".1" max="1" step=".05" value={active.opacity ?? 1} disabled={active.locked}
+              onChange={event => update({ opacity: Number(event.target.value) })} /></label>
+            <label>Line <select value={active.dash ?? ''} disabled={active.locked} onChange={event => update({ dash: event.target.value })}>
+              <option value="">Solid</option><option value="6 4">Dashed</option><option value="1 4">Dotted</option>
+            </select></label>
+            <label><input type="checkbox" checked={active.timeframe !== undefined} disabled={active.locked}
+              onChange={event => update({ timeframe: event.target.checked ? timeframe : undefined })} /> This timeframe only</label>
+          </div>
+        </details>
+        <button type="button" className="quiet" onClick={() => {
+          const item = { ...active, id: crypto.randomUUID(), locked: false }
+          commit([...drawings, item])
+          setSelected(item.id)
+        }}>Duplicate</button>
         <button type="button" className="quiet" onClick={() => update({ locked: !active.locked })}>{active.locked ? 'Unlock' : 'Lock'}</button>
         <button type="button" className="quiet" onClick={() => update({ hidden: !active.hidden })}>{active.hidden ? 'Show' : 'Hide'}</button>
         <button type="button" className="quiet" disabled={active.locked} onClick={() => { commit(drawings.filter(item => item.id !== active.id)); setSelected('') }}>Delete</button>

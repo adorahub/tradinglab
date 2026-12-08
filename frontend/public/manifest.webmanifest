@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "TradeLab",
-  "short_name": "TradeLab",
+  "name": "EdgeAura",
+  "short_name": "EdgeAura",
   "description": "Trading journal and performance workspace",
   "start_url": "/",
   "scope": "/",

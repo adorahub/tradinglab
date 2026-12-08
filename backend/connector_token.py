@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import os
 import secrets
+from contextlib import ExitStack
 from uuid import UUID
 
 import psycopg
@@ -23,7 +24,14 @@ def main():
     if not dsn:
         parser.error("DATABASE_URL must be configured")
     token = None
-    with psycopg.connect(dsn, connect_timeout=5) as db:
+    with ExitStack() as stack:
+        tty = None
+        if args.action == "issue":
+            try:
+                tty = stack.enter_context(open("/dev/tty", "w", encoding="utf-8"))
+            except OSError:
+                parser.error("Token issuance requires an interactive terminal. Use the EdgeAura pairing wizard otherwise.")
+        db = stack.enter_context(psycopg.connect(dsn, connect_timeout=5))
         if args.action == "issue":
             token = secrets.token_urlsafe(32)
             db.execute("""
@@ -35,8 +43,10 @@ def main():
                 """, (args.account_id, hashlib.sha256(token.encode()).digest(), args.broker_login, args.broker_server))
         else:
             db.execute("UPDATE connector.credentials SET revoked_at = now() WHERE account_id = %s", (args.account_id,))
-    if token:
-        print(token)
+        db.commit()
+        if tty and token:
+            tty.write(token + "\n")
+            tty.flush()
 
 
 if __name__ == "__main__":

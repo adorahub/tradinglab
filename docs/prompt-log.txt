@@ -2580,3 +2580,2379 @@ Attachment to prompt 12 — Screenshot From 2026-12-07 08-54-42.png
 Prompt 13
 
 THIS CANDLES  AND THE CHARTING I SVERY VERY TERRIBLE 
+
+Prompt 14
+
+&#x20; command 'lsns' from deb util-linux (2.41.3-3ubuntu2)\
+Try: sudo apt install \<deb name>\
+(.venv) dex@dex-Stealth-14Studio-A13VF:\~/Desktop/tradelab$ ls\
+tradinglab\
+(.venv) dex@dex-Stealth-14Studio-A13VF:\~/Desktop/tradelab$ npm run dev\
+npm ERR! code ENOENT\
+npm ERR! syscall open\
+npm ERR! path /home/dex/Desktop/tradelab/package.json\
+npm ERR! errno -2\
+npm ERR! enoent ENOENT: no such file or directory, open '/home/dex/Desktop/tradelab/package.json'\
+npm ERR! enoent This is related to npm not being able to find a file.\
+npm ERR! enoent \
+\
+npm ERR! A complete log of this run can be found in:\
+npm ERR!     /home/dex/.npm/\_logs/2026-12-07T12_31_15_245Z-debug-0.log\
+(.venv) dex@dex-Stealth-14Studio-A13VF:\~/Desktop/tradelab$ ls\
+tradinglab\
+(.venv) dex@dex-Stealth-14Studio-A13VF:\~/Desktop/tradelab$ cd tradinglab\
+(.venv) dex@dex-Stealth-14Studio-A13VF:\~/Desktop/tradelab/tradinglab$ npm run dev\
+npm ERR! code ENOENT\
+npm ERR! syscall open\
+npm ERR! path /home/dex/Desktop/tradelab/tradinglab/package.json\
+npm ERR! errno -2\
+npm ERR! enoent ENOENT: no such file or directory, open '/home/dex/Desktop/tradelab/tradinglab/package.json'\
+npm ERR! enoent This is related to npm not being able to find a file.\
+npm ERR! enoent \
+\
+npm ERR! A complete log of this run can be found in:\
+npm ERR!     /home/dex/.npm/\_logs/2026-12-07T12_32_33_906Z-debug-0.log\
+(.venv) dex@dex-Stealth-14Studio-A13VF:\~/Desktop/tradelab/tradinglab$  why is npm run dev not starting my app
+
+Prompt 15
+
+&#x20;if i want to start  the app pnext time how doi start it ?
+
+Prompt 16
+
+alrigjt now apply my ast promt before i hit out of cotext or is it applied already ?
+
+Prompt 14
+
+Pasted text contains the user's request.
+
+## My request:
+
+Attachment to prompt 14 — Pasted text.txt
+# TRADELAB — PROFESSIONAL CHARTING, UNIVERSAL MARKET DATA AND BACKTESTING OVERHAUL
+
+## 1. Immediate objective
+
+Continue developing the existing TradeLab application.
+
+Read the existing source code, PRODUCT_REQUIREMENTS.md, PROGRESS.md, TEST_REPORT.md, KNOWN_ISSUES.md and all previous development specifications.
+
+The current chart implementation is visually unacceptable, contains too few candles and does not meet professional trading software standards.
+
+The objective of this development session is to transform TradeLab into a professional, data-driven charting and backtesting platform with a universal instrument library, extensive historical market data, advanced drawing tools and realistic trading simulation.
+
+Do not restart the project.
+
+Preserve existing functional dashboard, journal, analytics, authentication, calendar, MT5 integration infrastructure and other previously implemented features.
+
+## 2. Universal instrument library
+
+Do not restrict TradeLab to GBPUSD, NAS100 and SP500 or any predefined small selection of instruments.
+
+Build a provider-independent instrument discovery and management system supporting all available instruments across connected data providers.
+
+Support the following asset classes:
+
+- Forex majors.
+- Forex minors.
+- Exotic forex pairs.
+- Global stock market indices.
+- Index CFDs.
+- Precious metals.
+- Energy commodities.
+- Agricultural commodities.
+- Cryptocurrencies.
+- Individual stocks.
+- Futures.
+- ETFs.
+- Other supported financial instruments.
+
+Automatically discover available instruments from connected providers wherever their APIs permit.
+
+Do not hardcode the instrument library.
+
+Each instrument must have metadata containing:
+
+- Instrument name.
+- Trading symbol.
+- Asset class.
+- Exchange or broker.
+- Data provider.
+- Base currency.
+- Quote currency.
+- Contract size.
+- Tick size.
+- Tick value where available.
+- Price precision.
+- Minimum lot size.
+- Maximum lot size where applicable.
+- Lot size increment.
+- Trading hours.
+- Market timezone.
+- Historical data availability.
+- Earliest available timestamp.
+- Latest available timestamp.
+- Supported timeframes.
+- Data licensing restrictions where applicable.
+
+Support broker-specific symbol aliases.
+
+For example, NAS100, US100 and USTEC may represent similar underlying markets but must not automatically be treated as identical instruments or identical price feeds.
+
+Distinguish cash indices, CFDs, futures, spot markets and ETFs.
+
+## 3. Professional instrument search
+
+Create a sophisticated symbol search interface comparable in usability to professional trading platforms.
+
+Include:
+
+- Search by symbol.
+- Search by instrument name.
+- Search by exchange.
+- Search by broker.
+- Asset class filters.
+- Data provider filters.
+- Recently viewed instruments.
+- Favorite instruments.
+- Custom watchlists.
+- Historical data availability indicators.
+- Downloaded data indicators.
+- Instrument descriptions.
+- Keyboard navigation.
+- Fast search results.
+- Global command palette integration.
+
+Users must be able to switch instruments directly from the chart toolbar.
+
+Switching instruments must automatically load the correct historical dataset, price precision, contract specifications, trading sessions and saved chart preferences.
+
+Do not silently substitute one instrument for another.
+
+## 4. Historical market data requirements
+
+Target ten years of genuine historical market data for each supported instrument where available.
+
+Five years should be the minimum initial coverage target where the provider supports it.
+
+Support the maximum available history for instruments with shorter lifespans or limited provider coverage.
+
+Do not claim five or ten years of coverage unless actual data has been downloaded and validated.
+
+Prioritize one-minute OHLC data and tick data where available.
+
+Support:
+
+- Historical open prices.
+- Historical high prices.
+- Historical low prices.
+- Historical close prices.
+- Volume where available.
+- Tick volume where available.
+- Bid prices where available.
+- Ask prices where available.
+- Historical spreads where available.
+- Trading session information.
+- Instrument-specific market holidays.
+
+Never generate artificial candles as a substitute for genuine historical data.
+
+Synthetic candles must only exist in clearly labeled demonstration and automated testing environments.
+
+## 5. Historical data providers
+
+Build a modular data-provider architecture.
+
+Investigate and implement legitimate integrations where access, coverage and licensing permit:
+
+- MetaTrader 5 historical data.
+- Dukascopy historical data.
+- HistData.
+- Supported cryptocurrency exchange APIs.
+- Binance historical public market data.
+- Kraken historical data.
+- Coinbase historical data.
+- Interactive Brokers where authorized.
+- Databento where authorized.
+- Polygon/Massive or equivalent authorized market data providers.
+- Other reputable historical data providers.
+- User-provided CSV files.
+- User-provided Parquet files.
+
+Verify actual provider availability, API requirements, historical coverage, rate limits, pricing and licensing.
+
+Do not assume every provider supports every instrument.
+
+Do not bypass authentication, subscription requirements or provider restrictions.
+
+Implement free data sources first wherever practical.
+
+Paid providers must remain optional and configurable.
+
+Do not purchase subscriptions or incur API costs without explicit user authorization.
+
+## 6. Intelligent historical data downloading
+
+Do not attempt to download ten years of minute-level data for every available instrument simultaneously.
+
+Instead, maintain a searchable universal instrument catalog and download historical datasets on demand.
+
+When a user selects an instrument without locally available data:
+
+- Display available providers.
+- Display actual historical coverage.
+- Allow selection of the desired historical period.
+- Allow selection of the base timeframe.
+- Estimate storage requirements where possible.
+- Allow the user to initiate the download.
+- Display genuine download progress.
+- Validate and index downloaded data.
+- Automatically make the dataset available for charting and replay.
+
+Support background downloads, resumable downloads, retries, cancellation and incremental updates.
+
+Allow multiple instruments to be queued for download.
+
+Persist downloaded datasets so they do not need to be downloaded repeatedly.
+
+Never display fabricated download progress.
+
+## 7. Market Data Center
+
+Create a dedicated Market Data Center page.
+
+Design it as a professional financial data management interface.
+
+Include:
+
+- Universal instrument catalog.
+- Available data providers.
+- Historical data coverage.
+- Download manager.
+- Download queue.
+- Download progress.
+- Historical candle counts.
+- Storage usage.
+- Dataset quality indicators.
+- Missing candle reports.
+- Duplicate record reports.
+- Dataset update history.
+- Data provider connection settings.
+- CSV and Parquet import.
+- Dataset export.
+- Dataset deletion with confirmation.
+
+Provide historical coverage visualizations showing available and missing periods.
+
+Allow users to select historical ranges of one year, three years, five years, ten years, maximum available history or a custom date range.
+
+Allow users to manage individual datasets without affecting unrelated instruments.
+
+## 8. Historical data storage architecture
+
+Use an efficient storage architecture capable of managing hundreds of millions of market data records over time.
+
+Implement:
+
+- DuckDB for analytical queries.
+- Apache Parquet for historical market data.
+- PostgreSQL for dataset metadata and application records.
+- Partitioning by provider, instrument, year and month.
+- Efficient compression.
+- Incremental dataset updates.
+- Indexed metadata queries.
+- Duplicate prevention.
+- Data validation.
+- Server-side caching.
+- Client-side caching where appropriate.
+- Efficient historical range queries.
+
+Store raw and processed market data separately.
+
+Use UTC internally.
+
+Respect exchange-specific and broker-specific trading sessions when aggregating candles.
+
+Do not classify normal weekends, market closures or exchange holidays as missing data.
+
+Never load an entire ten-year minute-level dataset into browser memory.
+
+Implement progressive historical loading and efficient range-based APIs.
+
+## 9. Professional chart rendering engine
+
+Replace the existing visually inadequate chart implementation.
+
+Use a stable, compatible version of TradingView Lightweight Charts or another justified professional financial charting engine.
+
+Do not use ordinary dashboard chart components to render financial candlesticks.
+
+Build a dedicated financial charting workspace with professional visual quality.
+
+Implement:
+
+- Accurate candlestick bodies.
+- Accurate candle wicks.
+- Proper candle spacing.
+- Professional price axis.
+- Professional time axis.
+- Crosshair tracking.
+- OHLC information display.
+- Current price line.
+- Price labels.
+- Volume histogram where available.
+- Smooth horizontal panning.
+- Smooth zooming.
+- Mouse wheel zoom.
+- Trackpad interaction.
+- Touch interaction.
+- Automatic price scaling.
+- Manual price scaling.
+- Logarithmic scaling where appropriate.
+- Percentage scaling.
+- Reset chart view.
+- Fullscreen mode.
+- Historical date navigation.
+- Configurable chart grid.
+- Configurable candle colors.
+- Configurable background.
+- Configurable crosshair.
+- Multiple chart types.
+- Persistent chart settings.
+
+Support candlesticks, OHLC bars, line charts, area charts and Heikin-Ashi with clearly identified transformed prices.
+
+Do not use transformed chart prices for simulated trade execution.
+
+The initial chart should load a useful historical window containing approximately 1,000–3,000 candles where available, while displaying a readable subset according to screen size and zoom level.
+
+Allow users to scroll backward through the entire available historical dataset.
+
+Automatically fetch additional historical candles when approaching the loaded data boundary.
+
+The user must not be restricted to a few dozen candles.
+
+## 10. Chart workspace layout
+
+Create a professional trading terminal rather than a small chart embedded inside a dashboard card.
+
+Desktop workspace:
+
+- Compact top chart toolbar.
+- Collapsible left drawing toolbar.
+- Large central chart.
+- Optional right-side watchlist.
+- Optional instrument information panel.
+- Optional simulated order panel.
+- Bottom replay controls.
+- Collapsible trading terminal.
+- Open positions tab.
+- Pending orders tab.
+- Closed trades tab.
+- Backtesting statistics tab.
+
+Support resizable panels and persistent panel dimensions.
+
+Support fullscreen and distraction-free charting.
+
+Implement single-chart, two-chart, three-chart and four-chart layouts where practical.
+
+Support synchronized symbols, crosshairs and replay timestamps across chart layouts.
+
+## 11. Timeframe engine
+
+Support the following timeframes:
+
+- 1 minute.
+- 2 minutes.
+- 3 minutes.
+- 5 minutes.
+- 10 minutes.
+- 15 minutes.
+- 30 minutes.
+- 45 minutes.
+- 1 hour.
+- 2 hours.
+- 3 hours.
+- 4 hours.
+- 6 hours.
+- 8 hours.
+- 12 hours.
+- Daily.
+- Weekly.
+- Monthly.
+- Quarterly.
+- Yearly.
+
+Support custom timeframes where sufficient underlying data exists.
+
+Allow users to favorite frequently used timeframes.
+
+Implement accurate OHLC aggregation:
+
+- Open equals the first available open.
+- High equals the maximum high.
+- Low equals the minimum low.
+- Close equals the last available close.
+- Volume equals the sum of compatible volume records.
+
+Respect market sessions, timezones and daylight saving changes.
+
+Do not invent lower-timeframe data from higher-timeframe candles.
+
+## 12. Advanced drawing tools
+
+Implement actual interactive drawing tools, not decorative toolbar icons.
+
+Include:
+
+- Crosshair.
+- Trendline.
+- Extended trendline.
+- Horizontal line.
+- Horizontal ray.
+- Vertical line.
+- Rectangle.
+- Rotated rectangle.
+- Parallel channel.
+- Fibonacci retracement.
+- Fibonacci extension.
+- Fibonacci fan where practical.
+- Long position tool.
+- Short position tool.
+- Price range measurement.
+- Date range measurement.
+- Combined price and date measurement.
+- Arrows.
+- Text annotations.
+- Freehand drawing.
+- Brush.
+- Highlighting tools.
+- Magnet mode.
+- Drawing lock.
+- Drawing visibility.
+- Object manager.
+- Undo.
+- Redo.
+- Delete.
+
+Implement:
+
+- Drawing selection.
+- Dragging.
+- Resizing.
+- Anchor point editing.
+- Object duplication.
+- Custom colors.
+- Opacity.
+- Line thickness.
+- Line styles.
+- Custom Fibonacci levels.
+- Drawing visibility by timeframe.
+- Drawing templates.
+- Favorite drawing tools.
+- Contextual floating editing toolbars.
+- Persistent drawing storage.
+
+Drawings must be anchored to market timestamps and prices rather than fixed screen coordinates.
+
+They must remain correctly positioned during zooming, panning, timeframe switching, replay and browser resizing.
+
+## 13. Technical indicators
+
+Build an extensible technical indicator system.
+
+Initially support:
+
+- Simple moving average.
+- Exponential moving average.
+- Relative Strength Index.
+- MACD.
+- Bollinger Bands.
+- Average True Range.
+- Volume.
+- VWAP where appropriate data exists.
+- Stochastic oscillator.
+- Session high and low.
+- Previous daily high and low.
+- Previous weekly high and low.
+
+Allow users to configure indicator parameters, colors and visibility.
+
+Support multiple indicators on a chart.
+
+Allow indicators to be displayed as overlays or separate indicator panels.
+
+Indicator calculations during historical replay must use only data available at the simulated market timestamp.
+
+Prevent future-data leakage.
+
+## 14. Professional historical replay engine
+
+Build a complete historical replay system that works with every downloaded instrument.
+
+Allow users to:
+
+- Select an instrument.
+- Select a historical date.
+- Select a historical date range.
+- Start replay from a selected candle.
+- Start a blind backtesting session.
+- Set an initial simulated account balance.
+- Select an account currency.
+- Configure trading costs.
+- Save and resume sessions.
+
+Replay controls must include:
+
+- Play.
+- Pause.
+- Next candle.
+- Previous candle.
+- Fast forward.
+- Rewind.
+- Jump to date.
+- Reset.
+- Adjustable playback speed.
+- Replay progress.
+- Current simulated date and time.
+
+Support playback speeds such as 0.5x, 1x, 2x, 5x, 10x, 20x and 50x where practical.
+
+Allow candle-by-candle and time-based playback.
+
+The replay engine must maintain a single simulated market clock.
+
+Users must be able to start on monthly, weekly or daily charts, perform higher-timeframe analysis, switch to four-hour, one-hour, fifteen-minute or one-minute charts and continue replay from exactly the same simulated timestamp.
+
+Higher-timeframe candles must reflect only information available at the current replay timestamp.
+
+Do not expose future candles, future indicator values or future trade outcomes.
+
+When rewinding, restore the appropriate historical simulation state.
+
+## 15. Professional simulated trading engine
+
+Replace the existing one-unit trading simulation with an instrument-aware execution engine.
+
+Support:
+
+- Market Buy.
+- Market Sell.
+- Buy Limit.
+- Sell Limit.
+- Buy Stop.
+- Sell Stop.
+- Buy Stop Limit.
+- Sell Stop Limit.
+- Pending order cancellation.
+- Stop loss.
+- Take profit.
+- Multiple take-profit levels.
+- Partial closures.
+- Manual closures.
+- Breakeven adjustments.
+- Trailing stops.
+
+Support position sizing using:
+
+- Fixed lot size.
+- Fixed number of units.
+- Fixed monetary risk.
+- Percentage of account balance.
+- Percentage of account equity.
+- Futures contract quantities where applicable.
+
+Use instrument-specific contract sizes, tick values, price precision and currency conversion.
+
+Model spreads, commissions, slippage and swap where applicable.
+
+Support configurable leverage and margin calculations where instrument specifications permit.
+
+Handle price gaps and pending order activation realistically.
+
+When both stop loss and take profit occur within the same candle and execution order cannot be established, flag the trade as ambiguous or apply a clearly documented conservative policy.
+
+Do not silently assume favorable execution.
+
+## 16. Chart-based order placement
+
+Allow users to place simulated trades directly from the chart.
+
+Implement:
+
+- Buy and Sell buttons.
+- Market order ticket.
+- Pending order ticket.
+- Chart-based entry selection.
+- Draggable entry levels.
+- Draggable stop-loss levels.
+- Draggable take-profit levels.
+- Position size calculation.
+- Monetary risk preview.
+- Percentage risk preview.
+- Potential reward.
+- Planned risk-to-reward ratio.
+- Estimated trading costs.
+- Margin requirement where applicable.
+
+Display running simulated positions directly on the chart.
+
+Display pending orders, entry markers, exit markers, stop losses and take profits.
+
+Allow simulated positions to be managed from the chart and trading terminal.
+
+Clearly distinguish simulated orders from real brokerage positions.
+
+Never execute real brokerage trades.
+
+## 17. Automatic backtesting journal
+
+Automatically record every simulated trade.
+
+Capture:
+
+- Instrument.
+- Asset class.
+- Data provider.
+- Backtesting session.
+- Strategy.
+- Direction.
+- Order type.
+- Order placement time.
+- Order activation time.
+- Entry time.
+- Exit time.
+- Entry price.
+- Exit price.
+- Stop loss.
+- Take profit.
+- Position size.
+- Monetary risk.
+- Percentage risk.
+- Gross P&L.
+- Net P&L.
+- Spread.
+- Commission.
+- Slippage.
+- Swap.
+- Realized R-multiple.
+- Planned risk-to-reward ratio.
+- Holding duration.
+- Pending order waiting duration.
+- Trading session.
+- Day of the week.
+- Entry timeframe.
+- Maximum favorable excursion.
+- Maximum adverse excursion.
+- Time to stop loss.
+- Time to take profit.
+- Exit reason.
+- Partial closure history.
+- Execution assumptions.
+- Data quality warnings.
+
+Allow users to add notes, screenshots, strategy tags and trading observations.
+
+Never require users to manually enter financial details already captured by the simulation engine.
+
+Keep simulated trades completely separate from real MT5 trading records.
+
+## 18. Backtesting analytics
+
+Provide comprehensive backtesting performance statistics.
+
+Include:
+
+- Total trades.
+- Winning trades.
+- Losing trades.
+- Breakeven trades.
+- Win rate.
+- Net P&L.
+- Gross profit.
+- Gross loss.
+- Profit factor.
+- Expectancy.
+- Average realized R.
+- Average winning trade.
+- Average losing trade.
+- Maximum drawdown.
+- Equity curve.
+- Balance curve.
+- Winning streaks.
+- Losing streaks.
+- Average holding duration.
+- Average time to take profit.
+- Average time to stop loss.
+- Performance by instrument.
+- Performance by asset class.
+- Performance by strategy.
+- Performance by timeframe.
+- Performance by trading session.
+- Performance by weekday.
+- Performance by entry hour.
+- Performance by order type.
+- Trading costs.
+- Risk consistency.
+
+Allow users to compare multiple backtesting sessions and strategy versions.
+
+Calculate statistics from actual stored simulated trades.
+
+Never fabricate financial results.
+
+## 19. Advanced UI/UX requirements
+
+The application must not resemble a basic AI-generated dashboard.
+
+Target the usability and visual quality of professional financial software such as TradingView, FX Replay, TradeZella and established financial terminals.
+
+Use original branding and interface design.
+
+Use appropriate stable versions of:
+
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Motion for React, formerly Framer Motion.
+- Radix UI.
+- Customized shadcn/ui components.
+- TradingView Lightweight Charts.
+- Apache ECharts.
+- TanStack Query.
+- TanStack Table.
+- TanStack Virtual.
+- Zustand.
+- React Resizable Panels.
+- dnd-kit.
+- Floating UI.
+- cmdk.
+- Lucide React.
+- Sonner.
+
+Use GSAP or D3 only where justified.
+
+Implement:
+
+- Premium dark theme.
+- Professional light theme.
+- Smooth page transitions.
+- Animated menus.
+- Animated contextual toolbars.
+- Collapsible navigation.
+- Resizable workspaces.
+- Keyboard shortcuts.
+- Global command palette.
+- Interactive tooltips.
+- Professional financial typography.
+- Tabular numerical values.
+- Loading skeletons.
+- Meaningful empty states.
+- Clear error states.
+- Responsive mobile navigation.
+- Touch-friendly charting.
+
+Use animations deliberately.
+
+Do not animate every candle update or financial table row.
+
+Keep the chart rendering engine independent from unnecessary React rerenders and animation overhead.
+
+Avoid excessive gradients, glassmorphism, oversized headings, excessive rounded cards and generic dashboard templates.
+
+## 20. Performance engineering
+
+The platform must remain responsive when historical storage contains millions of candles.
+
+Implement:
+
+- Progressive historical data loading.
+- Server-side date-range queries.
+- Efficient candle aggregation.
+- Cached timeframe queries.
+- Incremental chart updates.
+- Web Workers for expensive calculations.
+- Efficient Canvas rendering.
+- Virtualized instrument lists.
+- Virtualized trade tables.
+- Lazy-loaded modules.
+- Batched rendering.
+- Memory management.
+- Database indexing.
+- Request cancellation.
+- Historical data prefetching.
+- Debounced chart queries where appropriate.
+
+Target smooth chart interactions near 60 FPS on capable desktop hardware.
+
+Target cached timeframe switching under 500 milliseconds where practical.
+
+Target responsive instrument search and chart navigation.
+
+Measure actual performance using benchmarks.
+
+Do not claim these targets have been achieved without verification.
+
+## 21. Mobile application
+
+Preserve the existing PWA architecture.
+
+Ensure the following work on mobile:
+
+- Instrument search.
+- Watchlists.
+- Historical charting.
+- Timeframe switching.
+- Chart zooming and panning.
+- Replay controls.
+- Simulated order placement.
+- Drawing tools where practical.
+- Trading journal.
+- Backtesting analytics.
+- Weekly performance reviews.
+- Account management.
+
+Support portrait and landscape orientation.
+
+Use mobile-native interaction patterns, bottom sheets, touch gestures and appropriate touch targets.
+
+Do not simply shrink the desktop interface.
+
+## 22. Existing MT5 and journal functionality
+
+Preserve and continue supporting the original TradeLab requirements:
+
+- Automatic MT5 synchronization.
+- Historical trade imports.
+- Live position monitoring.
+- Pending order monitoring.
+- Automatic financial trade recording.
+- Trading journal.
+- Account analytics.
+- Trading calendar.
+- Weekly Sunday performance reviews.
+- Multiple trading accounts.
+- Supabase authentication.
+- Secure database storage.
+- Read-only brokerage integration.
+
+Do not remove existing functionality while upgrading the charting system.
+
+## 23. Testing and acceptance criteria
+
+Run comprehensive automated and browser-based tests.
+
+Verify:
+
+- Universal instrument discovery.
+- Instrument search.
+- Instrument switching.
+- Historical data downloads.
+- Resumable downloads.
+- Historical coverage reporting.
+- Data integrity.
+- Duplicate prevention.
+- Large dataset queries.
+- Candle aggregation.
+- Chart zooming and panning.
+- Progressive historical loading.
+- Timeframe switching.
+- Drawing persistence.
+- Indicator calculations.
+- Replay synchronization.
+- Replay rewind state.
+- Prevention of future-data leakage.
+- Market and pending order execution.
+- Position sizing.
+- Stop-loss and take-profit execution.
+- Partial closures.
+- Trading costs.
+- Automatic trade recording.
+- Backtesting analytics.
+- Mobile responsiveness.
+- Existing application functionality.
+
+Use Playwright to inspect actual browser screenshots.
+
+Capture screenshots at desktop, tablet and mobile screen sizes.
+
+Inspect and refine the visual implementation.
+
+Do not consider a feature complete simply because its button or interface exists.
+
+## 24. Development execution order
+
+Implement the following in order:
+
+1. Professional chart engine overhaul.
+2. Universal instrument catalog.
+3. Instrument search and watchlists.
+4. Historical data provider architecture.
+5. Market Data Center.
+6. Real historical data ingestion.
+7. Efficient historical storage and progressive loading.
+8. Complete timeframe engine.
+9. Professional historical replay.
+10. Advanced drawing tools.
+11. Technical indicators.
+12. Instrument-aware simulated trading.
+13. Automatic backtesting journal.
+14. Backtesting analytics.
+15. Advanced UI/UX refinement.
+16. Mobile optimization.
+17. Performance benchmarking.
+18. Regression testing.
+
+Continue independently wherever external credentials are not required.
+
+## 25. Autonomous development instructions
+
+Do not return only a development plan.
+
+Create actual source files.
+
+Install compatible dependencies.
+
+Run the application.
+
+Inspect the interface.
+
+Execute tests.
+
+Fix discovered errors.
+
+Preserve completed functionality.
+
+Update:
+
+- PRODUCT_REQUIREMENTS.md.
+- ARCHITECTURE.md.
+- DATABASE_SCHEMA.md.
+- PROGRESS.md.
+- TEST_REPORT.md.
+- KNOWN_ISSUES.md.
+- CHANGELOG.md.
+- README.md.
+
+If an external data provider is unavailable, implement the legitimate integration and document exact setup instructions.
+
+If cloud environment restrictions prevent downloading data, provide working local download commands and continue implementing independent functionality.
+
+Do not downgrade the architecture because of temporary environment restrictions.
+
+Do not fabricate market data, financial statistics, download progress, test results or completed functionality.
+
+Do not incur paid API charges without explicit permission.
+
+## 26. Final implementation report
+
+At the end of the development session, report:
+
+- Features actually implemented.
+- Historical data providers actually connected.
+- Number of discoverable instruments.
+- Instruments with downloaded historical data.
+- Actual earliest and latest available dates.
+- Actual candle counts.
+- Dataset quality issues.
+- Charting features completed.
+- Drawing tools completed.
+- Replay features completed.
+- Simulated trading features completed.
+- Tests executed and results.
+- Performance benchmarks.
+- Desktop and mobile screenshots.
+- Remaining limitations.
+- External credentials required.
+- Exact commands to run the application.
+- Next incomplete development task.
+
+Begin implementation immediately.
+
+The final objective is a professional, universal financial charting and backtesting platform, not a limited three-instrument demonstration dashboard.
+
+Prompt 15
+
+Pasted text contains the user's request.
+
+## My request:
+
+Attachment to prompt 15 — Pasted text.txt
+# TRADELAB — PROFESSIONAL CHARTING, UNIVERSAL MARKET DATA AND BACKTESTING OVERHAUL
+
+## 1. Immediate objective
+
+Continue developing the existing TradeLab application.
+
+Read the existing source code, PRODUCT_REQUIREMENTS.md, PROGRESS.md, TEST_REPORT.md, KNOWN_ISSUES.md and all previous development specifications.
+
+The current chart implementation is visually unacceptable, contains too few candles and does not meet professional trading software standards.
+
+The objective of this development session is to transform TradeLab into a professional, data-driven charting and backtesting platform with a universal instrument library, extensive historical market data, advanced drawing tools and realistic trading simulation.
+
+Do not restart the project.
+
+Preserve existing functional dashboard, journal, analytics, authentication, calendar, MT5 integration infrastructure and other previously implemented features.
+
+## 2. Universal instrument library
+
+Do not restrict TradeLab to GBPUSD, NAS100 and SP500 or any predefined small selection of instruments.
+
+Build a provider-independent instrument discovery and management system supporting all available instruments across connected data providers.
+
+Support the following asset classes:
+
+- Forex majors.
+- Forex minors.
+- Exotic forex pairs.
+- Global stock market indices.
+- Index CFDs.
+- Precious metals.
+- Energy commodities.
+- Agricultural commodities.
+- Cryptocurrencies.
+- Individual stocks.
+- Futures.
+- ETFs.
+- Other supported financial instruments.
+
+Automatically discover available instruments from connected providers wherever their APIs permit.
+
+Do not hardcode the instrument library.
+
+Each instrument must have metadata containing:
+
+- Instrument name.
+- Trading symbol.
+- Asset class.
+- Exchange or broker.
+- Data provider.
+- Base currency.
+- Quote currency.
+- Contract size.
+- Tick size.
+- Tick value where available.
+- Price precision.
+- Minimum lot size.
+- Maximum lot size where applicable.
+- Lot size increment.
+- Trading hours.
+- Market timezone.
+- Historical data availability.
+- Earliest available timestamp.
+- Latest available timestamp.
+- Supported timeframes.
+- Data licensing restrictions where applicable.
+
+Support broker-specific symbol aliases.
+
+For example, NAS100, US100 and USTEC may represent similar underlying markets but must not automatically be treated as identical instruments or identical price feeds.
+
+Distinguish cash indices, CFDs, futures, spot markets and ETFs.
+
+## 3. Professional instrument search
+
+Create a sophisticated symbol search interface comparable in usability to professional trading platforms.
+
+Include:
+
+- Search by symbol.
+- Search by instrument name.
+- Search by exchange.
+- Search by broker.
+- Asset class filters.
+- Data provider filters.
+- Recently viewed instruments.
+- Favorite instruments.
+- Custom watchlists.
+- Historical data availability indicators.
+- Downloaded data indicators.
+- Instrument descriptions.
+- Keyboard navigation.
+- Fast search results.
+- Global command palette integration.
+
+Users must be able to switch instruments directly from the chart toolbar.
+
+Switching instruments must automatically load the correct historical dataset, price precision, contract specifications, trading sessions and saved chart preferences.
+
+Do not silently substitute one instrument for another.
+
+## 4. Historical market data requirements
+
+Target ten years of genuine historical market data for each supported instrument where available.
+
+Five years should be the minimum initial coverage target where the provider supports it.
+
+Support the maximum available history for instruments with shorter lifespans or limited provider coverage.
+
+Do not claim five or ten years of coverage unless actual data has been downloaded and validated.
+
+Prioritize one-minute OHLC data and tick data where available.
+
+Support:
+
+- Historical open prices.
+- Historical high prices.
+- Historical low prices.
+- Historical close prices.
+- Volume where available.
+- Tick volume where available.
+- Bid prices where available.
+- Ask prices where available.
+- Historical spreads where available.
+- Trading session information.
+- Instrument-specific market holidays.
+
+Never generate artificial candles as a substitute for genuine historical data.
+
+Synthetic candles must only exist in clearly labeled demonstration and automated testing environments.
+
+## 5. Historical data providers
+
+Build a modular data-provider architecture.
+
+Investigate and implement legitimate integrations where access, coverage and licensing permit:
+
+- MetaTrader 5 historical data.
+- Dukascopy historical data.
+- HistData.
+- Supported cryptocurrency exchange APIs.
+- Binance historical public market data.
+- Kraken historical data.
+- Coinbase historical data.
+- Interactive Brokers where authorized.
+- Databento where authorized.
+- Polygon/Massive or equivalent authorized market data providers.
+- Other reputable historical data providers.
+- User-provided CSV files.
+- User-provided Parquet files.
+
+Verify actual provider availability, API requirements, historical coverage, rate limits, pricing and licensing.
+
+Do not assume every provider supports every instrument.
+
+Do not bypass authentication, subscription requirements or provider restrictions.
+
+Implement free data sources first wherever practical.
+
+Paid providers must remain optional and configurable.
+
+Do not purchase subscriptions or incur API costs without explicit user authorization.
+
+## 6. Intelligent historical data downloading
+
+Do not attempt to download ten years of minute-level data for every available instrument simultaneously.
+
+Instead, maintain a searchable universal instrument catalog and download historical datasets on demand.
+
+When a user selects an instrument without locally available data:
+
+- Display available providers.
+- Display actual historical coverage.
+- Allow selection of the desired historical period.
+- Allow selection of the base timeframe.
+- Estimate storage requirements where possible.
+- Allow the user to initiate the download.
+- Display genuine download progress.
+- Validate and index downloaded data.
+- Automatically make the dataset available for charting and replay.
+
+Support background downloads, resumable downloads, retries, cancellation and incremental updates.
+
+Allow multiple instruments to be queued for download.
+
+Persist downloaded datasets so they do not need to be downloaded repeatedly.
+
+Never display fabricated download progress.
+
+## 7. Market Data Center
+
+Create a dedicated Market Data Center page.
+
+Design it as a professional financial data management interface.
+
+Include:
+
+- Universal instrument catalog.
+- Available data providers.
+- Historical data coverage.
+- Download manager.
+- Download queue.
+- Download progress.
+- Historical candle counts.
+- Storage usage.
+- Dataset quality indicators.
+- Missing candle reports.
+- Duplicate record reports.
+- Dataset update history.
+- Data provider connection settings.
+- CSV and Parquet import.
+- Dataset export.
+- Dataset deletion with confirmation.
+
+Provide historical coverage visualizations showing available and missing periods.
+
+Allow users to select historical ranges of one year, three years, five years, ten years, maximum available history or a custom date range.
+
+Allow users to manage individual datasets without affecting unrelated instruments.
+
+## 8. Historical data storage architecture
+
+Use an efficient storage architecture capable of managing hundreds of millions of market data records over time.
+
+Implement:
+
+- DuckDB for analytical queries.
+- Apache Parquet for historical market data.
+- PostgreSQL for dataset metadata and application records.
+- Partitioning by provider, instrument, year and month.
+- Efficient compression.
+- Incremental dataset updates.
+- Indexed metadata queries.
+- Duplicate prevention.
+- Data validation.
+- Server-side caching.
+- Client-side caching where appropriate.
+- Efficient historical range queries.
+
+Store raw and processed market data separately.
+
+Use UTC internally.
+
+Respect exchange-specific and broker-specific trading sessions when aggregating candles.
+
+Do not classify normal weekends, market closures or exchange holidays as missing data.
+
+Never load an entire ten-year minute-level dataset into browser memory.
+
+Implement progressive historical loading and efficient range-based APIs.
+
+## 9. Professional chart rendering engine
+
+Replace the existing visually inadequate chart implementation.
+
+Use a stable, compatible version of TradingView Lightweight Charts or another justified professional financial charting engine.
+
+Do not use ordinary dashboard chart components to render financial candlesticks.
+
+Build a dedicated financial charting workspace with professional visual quality.
+
+Implement:
+
+- Accurate candlestick bodies.
+- Accurate candle wicks.
+- Proper candle spacing.
+- Professional price axis.
+- Professional time axis.
+- Crosshair tracking.
+- OHLC information display.
+- Current price line.
+- Price labels.
+- Volume histogram where available.
+- Smooth horizontal panning.
+- Smooth zooming.
+- Mouse wheel zoom.
+- Trackpad interaction.
+- Touch interaction.
+- Automatic price scaling.
+- Manual price scaling.
+- Logarithmic scaling where appropriate.
+- Percentage scaling.
+- Reset chart view.
+- Fullscreen mode.
+- Historical date navigation.
+- Configurable chart grid.
+- Configurable candle colors.
+- Configurable background.
+- Configurable crosshair.
+- Multiple chart types.
+- Persistent chart settings.
+
+Support candlesticks, OHLC bars, line charts, area charts and Heikin-Ashi with clearly identified transformed prices.
+
+Do not use transformed chart prices for simulated trade execution.
+
+The initial chart should load a useful historical window containing approximately 1,000–3,000 candles where available, while displaying a readable subset according to screen size and zoom level.
+
+Allow users to scroll backward through the entire available historical dataset.
+
+Automatically fetch additional historical candles when approaching the loaded data boundary.
+
+The user must not be restricted to a few dozen candles.
+
+## 10. Chart workspace layout
+
+Create a professional trading terminal rather than a small chart embedded inside a dashboard card.
+
+Desktop workspace:
+
+- Compact top chart toolbar.
+- Collapsible left drawing toolbar.
+- Large central chart.
+- Optional right-side watchlist.
+- Optional instrument information panel.
+- Optional simulated order panel.
+- Bottom replay controls.
+- Collapsible trading terminal.
+- Open positions tab.
+- Pending orders tab.
+- Closed trades tab.
+- Backtesting statistics tab.
+
+Support resizable panels and persistent panel dimensions.
+
+Support fullscreen and distraction-free charting.
+
+Implement single-chart, two-chart, three-chart and four-chart layouts where practical.
+
+Support synchronized symbols, crosshairs and replay timestamps across chart layouts.
+
+## 11. Timeframe engine
+
+Support the following timeframes:
+
+- 1 minute.
+- 2 minutes.
+- 3 minutes.
+- 5 minutes.
+- 10 minutes.
+- 15 minutes.
+- 30 minutes.
+- 45 minutes.
+- 1 hour.
+- 2 hours.
+- 3 hours.
+- 4 hours.
+- 6 hours.
+- 8 hours.
+- 12 hours.
+- Daily.
+- Weekly.
+- Monthly.
+- Quarterly.
+- Yearly.
+
+Support custom timeframes where sufficient underlying data exists.
+
+Allow users to favorite frequently used timeframes.
+
+Implement accurate OHLC aggregation:
+
+- Open equals the first available open.
+- High equals the maximum high.
+- Low equals the minimum low.
+- Close equals the last available close.
+- Volume equals the sum of compatible volume records.
+
+Respect market sessions, timezones and daylight saving changes.
+
+Do not invent lower-timeframe data from higher-timeframe candles.
+
+## 12. Advanced drawing tools
+
+Implement actual interactive drawing tools, not decorative toolbar icons.
+
+Include:
+
+- Crosshair.
+- Trendline.
+- Extended trendline.
+- Horizontal line.
+- Horizontal ray.
+- Vertical line.
+- Rectangle.
+- Rotated rectangle.
+- Parallel channel.
+- Fibonacci retracement.
+- Fibonacci extension.
+- Fibonacci fan where practical.
+- Long position tool.
+- Short position tool.
+- Price range measurement.
+- Date range measurement.
+- Combined price and date measurement.
+- Arrows.
+- Text annotations.
+- Freehand drawing.
+- Brush.
+- Highlighting tools.
+- Magnet mode.
+- Drawing lock.
+- Drawing visibility.
+- Object manager.
+- Undo.
+- Redo.
+- Delete.
+
+Implement:
+
+- Drawing selection.
+- Dragging.
+- Resizing.
+- Anchor point editing.
+- Object duplication.
+- Custom colors.
+- Opacity.
+- Line thickness.
+- Line styles.
+- Custom Fibonacci levels.
+- Drawing visibility by timeframe.
+- Drawing templates.
+- Favorite drawing tools.
+- Contextual floating editing toolbars.
+- Persistent drawing storage.
+
+Drawings must be anchored to market timestamps and prices rather than fixed screen coordinates.
+
+They must remain correctly positioned during zooming, panning, timeframe switching, replay and browser resizing.
+
+## 13. Technical indicators
+
+Build an extensible technical indicator system.
+
+Initially support:
+
+- Simple moving average.
+- Exponential moving average.
+- Relative Strength Index.
+- MACD.
+- Bollinger Bands.
+- Average True Range.
+- Volume.
+- VWAP where appropriate data exists.
+- Stochastic oscillator.
+- Session high and low.
+- Previous daily high and low.
+- Previous weekly high and low.
+
+Allow users to configure indicator parameters, colors and visibility.
+
+Support multiple indicators on a chart.
+
+Allow indicators to be displayed as overlays or separate indicator panels.
+
+Indicator calculations during historical replay must use only data available at the simulated market timestamp.
+
+Prevent future-data leakage.
+
+## 14. Professional historical replay engine
+
+Build a complete historical replay system that works with every downloaded instrument.
+
+Allow users to:
+
+- Select an instrument.
+- Select a historical date.
+- Select a historical date range.
+- Start replay from a selected candle.
+- Start a blind backtesting session.
+- Set an initial simulated account balance.
+- Select an account currency.
+- Configure trading costs.
+- Save and resume sessions.
+
+Replay controls must include:
+
+- Play.
+- Pause.
+- Next candle.
+- Previous candle.
+- Fast forward.
+- Rewind.
+- Jump to date.
+- Reset.
+- Adjustable playback speed.
+- Replay progress.
+- Current simulated date and time.
+
+Support playback speeds such as 0.5x, 1x, 2x, 5x, 10x, 20x and 50x where practical.
+
+Allow candle-by-candle and time-based playback.
+
+The replay engine must maintain a single simulated market clock.
+
+Users must be able to start on monthly, weekly or daily charts, perform higher-timeframe analysis, switch to four-hour, one-hour, fifteen-minute or one-minute charts and continue replay from exactly the same simulated timestamp.
+
+Higher-timeframe candles must reflect only information available at the current replay timestamp.
+
+Do not expose future candles, future indicator values or future trade outcomes.
+
+When rewinding, restore the appropriate historical simulation state.
+
+## 15. Professional simulated trading engine
+
+Replace the existing one-unit trading simulation with an instrument-aware execution engine.
+
+Support:
+
+- Market Buy.
+- Market Sell.
+- Buy Limit.
+- Sell Limit.
+- Buy Stop.
+- Sell Stop.
+- Buy Stop Limit.
+- Sell Stop Limit.
+- Pending order cancellation.
+- Stop loss.
+- Take profit.
+- Multiple take-profit levels.
+- Partial closures.
+- Manual closures.
+- Breakeven adjustments.
+- Trailing stops.
+
+Support position sizing using:
+
+- Fixed lot size.
+- Fixed number of units.
+- Fixed monetary risk.
+- Percentage of account balance.
+- Percentage of account equity.
+- Futures contract quantities where applicable.
+
+Use instrument-specific contract sizes, tick values, price precision and currency conversion.
+
+Model spreads, commissions, slippage and swap where applicable.
+
+Support configurable leverage and margin calculations where instrument specifications permit.
+
+Handle price gaps and pending order activation realistically.
+
+When both stop loss and take profit occur within the same candle and execution order cannot be established, flag the trade as ambiguous or apply a clearly documented conservative policy.
+
+Do not silently assume favorable execution.
+
+## 16. Chart-based order placement
+
+Allow users to place simulated trades directly from the chart.
+
+Implement:
+
+- Buy and Sell buttons.
+- Market order ticket.
+- Pending order ticket.
+- Chart-based entry selection.
+- Draggable entry levels.
+- Draggable stop-loss levels.
+- Draggable take-profit levels.
+- Position size calculation.
+- Monetary risk preview.
+- Percentage risk preview.
+- Potential reward.
+- Planned risk-to-reward ratio.
+- Estimated trading costs.
+- Margin requirement where applicable.
+
+Display running simulated positions directly on the chart.
+
+Display pending orders, entry markers, exit markers, stop losses and take profits.
+
+Allow simulated positions to be managed from the chart and trading terminal.
+
+Clearly distinguish simulated orders from real brokerage positions.
+
+Never execute real brokerage trades.
+
+## 17. Automatic backtesting journal
+
+Automatically record every simulated trade.
+
+Capture:
+
+- Instrument.
+- Asset class.
+- Data provider.
+- Backtesting session.
+- Strategy.
+- Direction.
+- Order type.
+- Order placement time.
+- Order activation time.
+- Entry time.
+- Exit time.
+- Entry price.
+- Exit price.
+- Stop loss.
+- Take profit.
+- Position size.
+- Monetary risk.
+- Percentage risk.
+- Gross P&L.
+- Net P&L.
+- Spread.
+- Commission.
+- Slippage.
+- Swap.
+- Realized R-multiple.
+- Planned risk-to-reward ratio.
+- Holding duration.
+- Pending order waiting duration.
+- Trading session.
+- Day of the week.
+- Entry timeframe.
+- Maximum favorable excursion.
+- Maximum adverse excursion.
+- Time to stop loss.
+- Time to take profit.
+- Exit reason.
+- Partial closure history.
+- Execution assumptions.
+- Data quality warnings.
+
+Allow users to add notes, screenshots, strategy tags and trading observations.
+
+Never require users to manually enter financial details already captured by the simulation engine.
+
+Keep simulated trades completely separate from real MT5 trading records.
+
+## 18. Backtesting analytics
+
+Provide comprehensive backtesting performance statistics.
+
+Include:
+
+- Total trades.
+- Winning trades.
+- Losing trades.
+- Breakeven trades.
+- Win rate.
+- Net P&L.
+- Gross profit.
+- Gross loss.
+- Profit factor.
+- Expectancy.
+- Average realized R.
+- Average winning trade.
+- Average losing trade.
+- Maximum drawdown.
+- Equity curve.
+- Balance curve.
+- Winning streaks.
+- Losing streaks.
+- Average holding duration.
+- Average time to take profit.
+- Average time to stop loss.
+- Performance by instrument.
+- Performance by asset class.
+- Performance by strategy.
+- Performance by timeframe.
+- Performance by trading session.
+- Performance by weekday.
+- Performance by entry hour.
+- Performance by order type.
+- Trading costs.
+- Risk consistency.
+
+Allow users to compare multiple backtesting sessions and strategy versions.
+
+Calculate statistics from actual stored simulated trades.
+
+Never fabricate financial results.
+
+## 19. Advanced UI/UX requirements
+
+The application must not resemble a basic AI-generated dashboard.
+
+Target the usability and visual quality of professional financial software such as TradingView, FX Replay, TradeZella and established financial terminals.
+
+Use original branding and interface design.
+
+Use appropriate stable versions of:
+
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Motion for React, formerly Framer Motion.
+- Radix UI.
+- Customized shadcn/ui components.
+- TradingView Lightweight Charts.
+- Apache ECharts.
+- TanStack Query.
+- TanStack Table.
+- TanStack Virtual.
+- Zustand.
+- React Resizable Panels.
+- dnd-kit.
+- Floating UI.
+- cmdk.
+- Lucide React.
+- Sonner.
+
+Use GSAP or D3 only where justified.
+
+Implement:
+
+- Premium dark theme.
+- Professional light theme.
+- Smooth page transitions.
+- Animated menus.
+- Animated contextual toolbars.
+- Collapsible navigation.
+- Resizable workspaces.
+- Keyboard shortcuts.
+- Global command palette.
+- Interactive tooltips.
+- Professional financial typography.
+- Tabular numerical values.
+- Loading skeletons.
+- Meaningful empty states.
+- Clear error states.
+- Responsive mobile navigation.
+- Touch-friendly charting.
+
+Use animations deliberately.
+
+Do not animate every candle update or financial table row.
+
+Keep the chart rendering engine independent from unnecessary React rerenders and animation overhead.
+
+Avoid excessive gradients, glassmorphism, oversized headings, excessive rounded cards and generic dashboard templates.
+
+## 20. Performance engineering
+
+The platform must remain responsive when historical storage contains millions of candles.
+
+Implement:
+
+- Progressive historical data loading.
+- Server-side date-range queries.
+- Efficient candle aggregation.
+- Cached timeframe queries.
+- Incremental chart updates.
+- Web Workers for expensive calculations.
+- Efficient Canvas rendering.
+- Virtualized instrument lists.
+- Virtualized trade tables.
+- Lazy-loaded modules.
+- Batched rendering.
+- Memory management.
+- Database indexing.
+- Request cancellation.
+- Historical data prefetching.
+- Debounced chart queries where appropriate.
+
+Target smooth chart interactions near 60 FPS on capable desktop hardware.
+
+Target cached timeframe switching under 500 milliseconds where practical.
+
+Target responsive instrument search and chart navigation.
+
+Measure actual performance using benchmarks.
+
+Do not claim these targets have been achieved without verification.
+
+## 21. Mobile application
+
+Preserve the existing PWA architecture.
+
+Ensure the following work on mobile:
+
+- Instrument search.
+- Watchlists.
+- Historical charting.
+- Timeframe switching.
+- Chart zooming and panning.
+- Replay controls.
+- Simulated order placement.
+- Drawing tools where practical.
+- Trading journal.
+- Backtesting analytics.
+- Weekly performance reviews.
+- Account management.
+
+Support portrait and landscape orientation.
+
+Use mobile-native interaction patterns, bottom sheets, touch gestures and appropriate touch targets.
+
+Do not simply shrink the desktop interface.
+
+## 22. Existing MT5 and journal functionality
+
+Preserve and continue supporting the original TradeLab requirements:
+
+- Automatic MT5 synchronization.
+- Historical trade imports.
+- Live position monitoring.
+- Pending order monitoring.
+- Automatic financial trade recording.
+- Trading journal.
+- Account analytics.
+- Trading calendar.
+- Weekly Sunday performance reviews.
+- Multiple trading accounts.
+- Supabase authentication.
+- Secure database storage.
+- Read-only brokerage integration.
+
+Do not remove existing functionality while upgrading the charting system.
+
+## 23. Testing and acceptance criteria
+
+Run comprehensive automated and browser-based tests.
+
+Verify:
+
+- Universal instrument discovery.
+- Instrument search.
+- Instrument switching.
+- Historical data downloads.
+- Resumable downloads.
+- Historical coverage reporting.
+- Data integrity.
+- Duplicate prevention.
+- Large dataset queries.
+- Candle aggregation.
+- Chart zooming and panning.
+- Progressive historical loading.
+- Timeframe switching.
+- Drawing persistence.
+- Indicator calculations.
+- Replay synchronization.
+- Replay rewind state.
+- Prevention of future-data leakage.
+- Market and pending order execution.
+- Position sizing.
+- Stop-loss and take-profit execution.
+- Partial closures.
+- Trading costs.
+- Automatic trade recording.
+- Backtesting analytics.
+- Mobile responsiveness.
+- Existing application functionality.
+
+Use Playwright to inspect actual browser screenshots.
+
+Capture screenshots at desktop, tablet and mobile screen sizes.
+
+Inspect and refine the visual implementation.
+
+Do not consider a feature complete simply because its button or interface exists.
+
+## 24. Development execution order
+
+Implement the following in order:
+
+1. Professional chart engine overhaul.
+2. Universal instrument catalog.
+3. Instrument search and watchlists.
+4. Historical data provider architecture.
+5. Market Data Center.
+6. Real historical data ingestion.
+7. Efficient historical storage and progressive loading.
+8. Complete timeframe engine.
+9. Professional historical replay.
+10. Advanced drawing tools.
+11. Technical indicators.
+12. Instrument-aware simulated trading.
+13. Automatic backtesting journal.
+14. Backtesting analytics.
+15. Advanced UI/UX refinement.
+16. Mobile optimization.
+17. Performance benchmarking.
+18. Regression testing.
+
+Continue independently wherever external credentials are not required.
+
+## 25. Autonomous development instructions
+
+Do not return only a development plan.
+
+Create actual source files.
+
+Install compatible dependencies.
+
+Run the application.
+
+Inspect the interface.
+
+Execute tests.
+
+Fix discovered errors.
+
+Preserve completed functionality.
+
+Update:
+
+- PRODUCT_REQUIREMENTS.md.
+- ARCHITECTURE.md.
+- DATABASE_SCHEMA.md.
+- PROGRESS.md.
+- TEST_REPORT.md.
+- KNOWN_ISSUES.md.
+- CHANGELOG.md.
+- README.md.
+
+If an external data provider is unavailable, implement the legitimate integration and document exact setup instructions.
+
+If cloud environment restrictions prevent downloading data, provide working local download commands and continue implementing independent functionality.
+
+Do not downgrade the architecture because of temporary environment restrictions.
+
+Do not fabricate market data, financial statistics, download progress, test results or completed functionality.
+
+Do not incur paid API charges without explicit permission.
+
+## 26. Final implementation report
+
+At the end of the development session, report:
+
+- Features actually implemented.
+- Historical data providers actually connected.
+- Number of discoverable instruments.
+- Instruments with downloaded historical data.
+- Actual earliest and latest available dates.
+- Actual candle counts.
+- Dataset quality issues.
+- Charting features completed.
+- Drawing tools completed.
+- Replay features completed.
+- Simulated trading features completed.
+- Tests executed and results.
+- Performance benchmarks.
+- Desktop and mobile screenshots.
+- Remaining limitations.
+- External credentials required.
+- Exact commands to run the application.
+- Next incomplete development task.
+
+Begin implementation immediately.
+
+The final objective is a professional, universal financial charting and backtesting platform, not a limited three-instrument demonstration dashboard.
+Prompt 16
+
+Pasted text contains the user's request.
+
+## My request:
+
+Attachment to prompt 16 — Pasted text.txt
+# TRADELAB — HISTORICAL AND LIVE MARKET DATA IMPLEMENTATION
+
+Resume development of the existing TradeLab application.
+
+Read AGENTS.md, PRODUCT_REQUIREMENTS.md, PROGRESS.md, ARCHITECTURE.md, TEST_REPORT.md and KNOWN_ISSUES.md.
+
+Inspect the existing implementation and Git history before making changes.
+
+Preserve all existing functional features.
+
+## PRIMARY OBJECTIVE
+
+Transform the existing limited demonstration chart into an independent professional financial charting platform with genuine historical and current market data.
+
+The application must not depend on synthetic demonstration candles for actual backtesting.
+
+## 1. Historical market data
+
+Implement genuine historical market data ingestion.
+
+Target ten years of historical data, from December 2016 through the latest available market candle.
+
+Where ten years is unavailable, obtain five years or the maximum legitimate available coverage.
+
+Support one-minute historical data as the primary base timeframe.
+
+Investigate and integrate legitimate free historical data providers first, including Dukascopy, MT5, HistData and supported cryptocurrency exchanges.
+
+Actually download and validate a real historical dataset during this development session wherever network access permits.
+
+Do not stop at implementing an empty downloader interface.
+
+## 2. Universal instrument selection
+
+Do not restrict the application to a few forex pairs or indices.
+
+Implement a dynamic instrument catalog supporting:
+
+- Forex.
+- Indices.
+- Commodities.
+- Precious metals.
+- Cryptocurrencies.
+- Stocks.
+- Futures.
+- ETFs.
+- CFDs.
+
+Discover instruments dynamically from connected providers.
+
+Implement professional symbol search, asset class filters, favorites, watchlists and recently viewed instruments.
+
+Download historical datasets on demand when instruments are selected.
+
+Do not download every instrument simultaneously.
+
+Clearly distinguish instruments, exchanges, brokers and price feeds.
+
+## 3. Current market data
+
+Implement current market price synchronization using legitimate supported providers.
+
+Support streaming prices through WebSockets where available and polling where appropriate.
+
+Automatically update the currently forming candle.
+
+Save completed candles to the historical database.
+
+When the application restarts, automatically retrieve missing candles between the last stored timestamp and the latest available market data.
+
+Display:
+
+- Current market price.
+- Market open or closed status.
+- Last successful synchronization.
+- Data provider.
+- Live, delayed or disconnected status.
+- Historical coverage.
+
+Never present delayed or stale prices as live prices.
+
+## 4. Independent chart workspace
+
+Create a dedicated Charts page separate from Backtesting Studio.
+
+Both pages must use the same professional charting engine and historical data infrastructure.
+
+Use TradingView Lightweight Charts with custom drawing primitives and professional financial chart controls.
+
+Implement:
+
+- Accurate candlesticks and wicks.
+- Smooth zooming and panning.
+- Crosshair.
+- Professional price and time axes.
+- OHLC display.
+- Current price line.
+- Configurable candle colors.
+- Fullscreen mode.
+- Instrument switching.
+- Historical date navigation.
+- Multiple chart layouts.
+- Persistent chart settings.
+- Watchlists.
+- Technical indicators.
+- Resizable panels.
+
+Initially load approximately 1,000–3,000 candles where available.
+
+Automatically load additional historical candles as users scroll backward.
+
+Allow navigation throughout the entire available historical dataset.
+
+Do not restrict users to a small fixed number of candles.
+
+## 5. Timeframes
+
+Support:
+
+1m, 2m, 3m, 5m, 10m, 15m, 30m, 45m, 1H, 2H, 3H, 4H, 6H, 8H, 12H, 1D, 1W, 1M, quarterly and yearly.
+
+Aggregate candles correctly from underlying historical data.
+
+Respect market sessions, timezones and daylight saving changes.
+
+Do not manufacture lower-timeframe candles from higher-timeframe data.
+
+## 6. Advanced drawing tools
+
+Implement fully functional:
+
+- Trendlines.
+- Horizontal lines and rays.
+- Vertical lines.
+- Rectangles.
+- Fibonacci retracement.
+- Fibonacci extension.
+- Parallel channels.
+- Long and short position tools.
+- Price and time measurement.
+- Text annotations.
+- Arrows.
+- Freehand drawing.
+- Magnet mode.
+- Undo and redo.
+- Drawing object manager.
+
+Support dragging, resizing, editing, deleting, locking, hiding and saving drawings.
+
+Drawings must remain anchored to actual timestamps and prices across timeframe changes, zooming, panning and replay.
+
+## 7. Historical data storage
+
+Use DuckDB and partitioned Parquet files for historical market data.
+
+Use PostgreSQL for application records and dataset metadata where configured.
+
+Implement efficient range queries, incremental downloads, duplicate prevention, missing data detection, compression, caching and resumable downloads.
+
+Never load millions of candles into browser memory simultaneously.
+
+Exclude large historical datasets and private credentials from Git commits.
+
+## 8. Market Data Center
+
+Implement a dedicated page for managing historical datasets.
+
+Include instrument discovery, provider selection, date range selection, download progress, storage usage, candle counts, data quality reports and dataset updates.
+
+Display actual historical coverage rather than estimated or fabricated coverage.
+
+Support CSV and Parquet imports.
+
+## 9. Backtesting integration
+
+Connect Backtesting Studio to the genuine historical database.
+
+Allow users to select any downloaded instrument and historical date.
+
+Implement synchronized replay from monthly to one-minute timeframes.
+
+Maintain a single simulated market clock across all charts.
+
+Prevent future candle leakage, including partially formed higher-timeframe candles.
+
+Preserve replay position when switching timeframes.
+
+Continue implementing realistic simulated orders, lot sizing, risk calculations, stop loss, take profit, pending orders, trading costs and automatic backtesting records according to the existing product specification.
+
+## 10. Professional UI/UX
+
+Preserve the previously specified premium trading-terminal design.
+
+Use Motion for React for purposeful animations and transitions.
+
+Prioritize chart performance, professional typography, compact toolbars, responsive layouts, customizable workspaces and smooth interactions.
+
+Avoid generic AI-generated dashboard designs.
+
+Inspect actual browser screenshots and improve the visual implementation.
+
+## 11. Execution priorities
+
+Complete development in this order:
+
+1. Genuine historical data ingestion.
+2. Professional chart rendering.
+3. Universal instrument discovery.
+4. Progressive historical candle loading.
+5. Current market data synchronization.
+6. Dedicated Charts workspace.
+7. Multi-timeframe historical replay.
+8. Advanced drawing tools.
+9. Realistic backtesting execution.
+10. Performance optimization and regression testing.
+
+Do not spend the entire session redesigning dashboard cards while historical market data remains unavailable.
+
+## 12. Verification and GitHub synchronization
+
+Run the application, automated tests, linting, type checking and production builds.
+
+Verify actual historical candle counts and earliest/latest timestamps.
+
+Test scrolling through large historical datasets.
+
+Capture actual chart screenshots.
+
+Update PROGRESS.md, TEST_REPORT.md, KNOWN_ISSUES.md and README.md.
+
+Review Git changes for sensitive credentials and large datasets.
+
+Commit completed work and push to:
+
+https://github.com/adorahub/tradinglab.git
+
+Verify that the remote branch contains the latest commit.
+
+Do not force-push.
+
+## 13. Final implementation report
+
+Report:
+
+- Actual historical data providers connected.
+- Number of discoverable instruments.
+- Actual downloaded instruments.
+- Earliest and latest historical candle dates.
+- Actual candle counts.
+- Current market data synchronization status.
+- Completed charting features.
+- Completed drawing tools.
+- Completed replay features.
+- Test results.
+- Performance measurements.
+- Remaining blockers.
+- Latest Git commit hash.
+- Next development task.
+
+Do not fabricate market data, download progress, test results or completed functionality.
+
+Do not incur paid API charges without explicit permission.
+
+Begin implementation immediately. Do not return only a development plan.
+# EdgeAura — MT5 Account Connection and Automated Trade Synchronization
+
+Continue the existing TradeLab project, now branded EdgeAura.
+
+
+
+Focus exclusively on completing the MT5 account connection interface and its supporting read-only backend integration.
+
+
+
+The existing Trading Accounts frontend page is currently empty. Replace it with a fully functional account management workspace.
+
+## Frontend requirements
+
+Implement:
+
+- Trading Accounts page.
+- Connect Account button.
+- Professional account connection modal or setup wizard.
+- MetaTrader 5 platform selection.
+- Account nickname and account type.
+- Personal, demo, prop firm challenge and funded account categories.
+- Secure connector token generation.
+- Connector installation and configuration instructions.
+- Connection verification.
+- Historical synchronization progress.
+- Connected account cards.
+- Account balance and equity.
+- Floating and realized P&L.
+- Open positions and pending orders.
+- Last synchronization timestamp.
+- Connected, synchronizing, disconnected and error states.
+- Manual synchronization.
+- Reconnection.
+- Account renaming.
+- Secure disconnection and token revocation.
+- Multiple trading accounts.
+- Account-specific journal and analytics filtering.
+- Clear empty, loading and error states.
+
+Use the existing professional EdgeAura design system, Motion animations and responsive mobile layouts.
+
+
+
+Every visible action must be functional. Do not display fake connection statuses or fabricated account balances.
+
+## Backend and MT5 connector
+
+Complete the existing read-only MQL5 connector.
+
+
+
+Implement:
+
+- Historical trade synchronization.
+- Open positions and pending orders.
+- Market versus pending order identification.
+- Order placement, activation, entry and exit timestamps.
+- Position size and execution prices.
+- Original and modified stop-loss and take-profit.
+- Gross and net P&L, commissions and swap.
+- Partial closures.
+- Holding duration.
+- Account balance and equity snapshots.
+- Secure account-specific connector authentication.
+- Heartbeats and connection monitoring.
+- Duplicate prevention.
+- Reconnection and historical reconciliation.
+- Strict user data isolation.
+
+Use actual broker records. Mark unavailable information as unknown.
+
+## Connection architecture
+
+Prioritize the existing MQL5 connector and secure pairing token approach.
+
+
+
+Do not implement a fake direct MT5 login form.
+
+
+
+Prepare the architecture for future hosted investor-password connections, but do not introduce paid integration services during this milestone.
+
+
+
+If direct investor login is not supported, clearly explain that limitation in the interface and documentation.
+
+## Security
+
+- Never request a main trading password.
+- Never request broker client portal credentials.
+- Never expose connector tokens in logs.
+- Never store sensitive credentials in plaintext.
+- Support secure token rotation and revocation.
+- Enforce HTTPS for production connections.
+- Prevent cross-user account access.
+- The connector must never place, modify or close real trades.
+- No withdrawal or fund transfer functionality.
+
+## Validation
+
+Preserve existing charting, backtesting and journal functionality.
+
+
+
+Inspect only relevant files.
+
+
+
+Run targeted frontend and backend tests.
+
+
+
+Verify the complete account connection workflow using a real MT5 demo account where available.
+
+
+
+If terminal access is unavailable, report the integration as awaiting terminal validation rather than claiming it works.
+
+
+
+Provide exact Linux-compatible MT5 connector installation and testing instructions, including any Wine or Windows VPS requirements.
+
+
+
+Update PROGRESS.md and KNOWN_ISSUES.md.
+
+
+
+Report implemented functionality, test results, security limitations and remaining blockers.
+
+
+
+Stop after completing this milestone.
+
+Attachment: Screenshot From 2026-12-08 00-49-50.png (Live Trades screenshot)
+
+I built the **Trading Accounts** page in EdgeAura and added the backend it needs to pair with MetaTrader 5.
+
+- In EdgeAura, you can create an account, generate a pairing token, download the connector, check the connection, request a history sync, and revoke or replace the token.
+- I updated the read-only MT5 connector to send trade history, open positions, pending orders, balance, equity, and P&L. EdgeAura can show those records in the account card and filter the journal and analytics by account.
+- I tested the pairing screen in a browser with simulated connector responses and tested the backend against PostgreSQL, including duplicate prevention, token revocation, and access isolation between users.
+
+**I haven’t connected a real MT5 account yet.** This machine had no MT5 terminal, so the connector still needs to be compiled in MetaEditor and tested on a demo account. Until a terminal sends data, EdgeAura shows the account as awaiting connection and leaves balances unknown. [MT5 setup guide for Linux or a Windows VPS](/home/dex/Desktop/tradelab/tradinglab/connector/README.md) all this that you mentioned why cant i see any thing here ?
+
+i want to record activies of any account i connect with my  software , it should have optons like  connect account to each platform i ned give the options of mt5 ctrader and other that are avaiable , and then once chosen , the person will have too login the account , the number and investors password  and then from there my  website will take recored of all acivites on the account , if they  hold trade for days and  paid for swaps it should alwaso record swap fee , and other commision fee too seperatly so the trader will know that yes   this are trading cost from thebroker  so now do  it
+
+Attachment: Screenshot From 2026-12-08 01-16-33.png (Trading Accounts setup screen)
+
+i cant see anything here
+
+okay now that you have the code run it do it for me NEXT_PUBLIC_SUPABASE_URL=https\://nguvkyxfbhnibolqsnxb.supabase.co\
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[REDACTED]
+
+Attachment: Screenshot From 2026-12-08 01-40-19.png (signed-in Trading Accounts with account API and profile errors, auth code redacted)
+
+okay let set it up  so i can connect to my  prop account and other account to test it
+
+listen am  working this a all world to use okaay not just for me , it a sass am trying to build so buildit as a senier devloper that you are and makeit ususable fro evrybody  who want to use edgeaura it my compnay
+
+okay now If you want to **enter the investor password directly on the website**, that option still needs an HTTPS deployment and an active Windows MT5 worker. No broker account has been connected yet. do this
+
+ok so what now fix everything now and  stop making burn my token  with vague replies give me what i actualy asked for  fix the  connection part where i can c sync with my trading account and fix every 404 error now

@@ -1,0 +1,48 @@
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      args:
+        VITE_SUPABASE_URL: ${EDGEAURA_SUPABASE_URL:?Set the Supabase project URL}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${EDGEAURA_SUPABASE_PUBLISHABLE_KEY:?Set the Supabase publishable key}
+    environment:
+      EDGEAURA_DOMAIN: ${EDGEAURA_DOMAIN:?Set the public hostname}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - tls:/data
+    restart: unless-stopped
+    networks:
+      ingress:
+        ipv4_address: 172.29.127.2
+
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8010", "--proxy-headers", "--forwarded-allow-ips", "172.29.127.2"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set the private Supabase connection string}
+      EDGEAURA_SUPABASE_URL: ${EDGEAURA_SUPABASE_URL:?Set the Supabase project URL}
+      EDGEAURA_SUPABASE_PUBLISHABLE_KEY: ${EDGEAURA_SUPABASE_PUBLISHABLE_KEY:?Set the Supabase publishable key}
+      EDGEAURA_HOSTED_MT5_KEY: ${EDGEAURA_HOSTED_MT5_KEY:?Set the shared encryption key}
+      EDGEAURA_CONNECTOR_URL: https://${EDGEAURA_DOMAIN:?Set the public hostname}/api/connector/deals
+      EDGEAURA_ALLOW_HTTP_LOOPBACK: "0"
+      TRADELAB_MARKET_DIR: /data/market
+    volumes:
+      - api_data:/data
+    restart: unless-stopped
+    networks:
+      - ingress
+
+networks:
+  ingress:
+    ipam:
+      config:
+        - subnet: 172.29.127.0/28
+
+volumes:
+  tls:
+  api_data:

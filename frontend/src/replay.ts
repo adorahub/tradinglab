@@ -1,26 +1,28 @@
-export type Candle = { time: number; open: number; high: number; low: number; close: number }
+export type Candle = { time: number; open: number; high: number; low: number; close: number; volume?: number }
 export type Order = { direction: 'Long' | 'Short'; submitted: number; stop: number; target: number }
 export type Result = Order & { entry: number; entryIndex: number; exit?: number; exitIndex?: number; reason?: string; ambiguous?: boolean }
 
 export function parseCandles(content: string): Candle[] {
   const [header, ...rows] = content.trim().split(/\r?\n/)
-  if (header?.trim().toLowerCase() !== 'time,open,high,low,close') throw new Error('Use the header time,open,high,low,close.')
+  const format = header?.trim().toLowerCase()
+  const hasVolume = format === 'time,open,high,low,close,volume'
+  if (!hasVolume && format !== 'time,open,high,low,close') throw new Error('Use time,open,high,low,close with optional volume.')
   if (rows.length < 2 || rows.length > 50_000) throw new Error('Import between 2 and 50,000 candles.')
   let previous = 0
   return rows.map((row, index) => {
     const columns = row.split(',').map(field => field.trim())
     const [stamp, ...prices] = columns
-    const [open, high, low, close] = prices.map(Number)
+    const [open, high, low, close, volume] = prices.map(Number)
     const date = new Date(stamp)
     const time = date.getTime() / 1000
-    if (columns.length !== 5 || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp) ||
+    if (columns.length !== (hasVolume ? 6 : 5) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(stamp) ||
         !Number.isSafeInteger(time) || date.toISOString().replace('.000Z', 'Z') !== stamp || time <= previous ||
-        prices.some(price => price === '' || !Number.isFinite(Number(price))) ||
-        low > Math.min(open, close) || high < Math.max(open, close)) {
+        prices.slice(0, 4).some(price => price === '' || !Number.isFinite(Number(price))) ||
+        low > Math.min(open, close) || high < Math.max(open, close) || (hasVolume && prices[4] && (!Number.isFinite(volume) || volume < 0))) {
       throw new Error('Invalid candle at row ' + (index + 2) + '. Use sorted, unique UTC timestamps and valid OHLC prices.')
     }
     previous = time
-    return { time, open, high, low, close }
+    return { time, open, high, low, close, ...(hasVolume && prices[4] ? { volume } : {}) }
   })
 }
 
@@ -53,7 +55,9 @@ export function aggregateCandles(revealed: Candle[], seconds: number): Candle[] 
   for (const candle of revealed) {
     const date = new Date(candle.time * 1000)
     const monday = 4 * 86400
-    const time = seconds === -1 ? Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1) / 1000
+    const month = date.getUTCMonth()
+    const boundary = seconds === -3 ? 0 : seconds === -2 ? Math.floor(month / 3) * 3 : month
+    const time = seconds < 0 ? Date.UTC(date.getUTCFullYear(), boundary, 1) / 1000
       : seconds === 604800 ? Math.floor((candle.time - monday) / seconds) * seconds + monday
       : Math.floor(candle.time / seconds) * seconds
     const last = bars.at(-1)
@@ -62,6 +66,8 @@ export function aggregateCandles(revealed: Candle[], seconds: number): Candle[] 
       last.high = Math.max(last.high, candle.high)
       last.low = Math.min(last.low, candle.low)
       last.close = candle.close
+      if (last.volume !== undefined && candle.volume !== undefined) last.volume += candle.volume
+      else delete last.volume
     }
   }
   return bars

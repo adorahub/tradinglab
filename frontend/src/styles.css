@@ -180,7 +180,7 @@ dialog::backdrop { background: #0009; }
   .topbar { height: 47px; padding-inline: 12px; }
   .global-actions { gap: 4px; }
   .command-button { min-width: auto; padding: 7px; }
-  .mobile-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--side); border-top: 1px solid var(--border); z-index: 5; }
+  .mobile-nav { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; bottom: 0; left: 0; right: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--side); border-top: 1px solid var(--border); z-index: 5; }
   .mobile-nav a { display: grid; justify-items: center; align-content: center; min-height: 54px; gap: 3px; color: var(--secondary); font-size: 10px; }
   .mobile-nav a[aria-current] { color: var(--accent); background: var(--active); }
   main { padding: 16px 12px 64px; }
@@ -331,4 +331,33 @@ td.simulation-fills { text-align: left; color: var(--secondary); }
   .replay-chart { max-height: min(68vh, 390px); }
   .replay-chart .drawing-tools > select { max-width: 111px; }
   .replay-chart .drawing-tools .quiet { padding-inline: 5px; }
+}
+
+.chart-settings { position: relative; z-index: 5; }
+.chart-settings summary { cursor: pointer; }
+.chart-settings > div { position: absolute; top: 35px; right: 0; min-width: 190px; padding: 8px; display: grid; gap: 7px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 10px 24px #0003; }
+.chart-settings label { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.chart-settings input[type=number] { width: 65px; background: var(--canvas); border: 1px solid var(--border); padding: 3px; }
+
+@media (max-width: 584px) { .chart-settings > div { right: auto; left: 0; } }
+.chart-order-tools { border-bottom: 1px solid var(--border); color: var(--secondary); font-size: 11px; }
+.chart-order-tools [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.terminal-tabs .segmented { flex-wrap: wrap; }
+.market-range input { background: var(--canvas); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 3px; width: auto; }
+.drawing-appearance { position: relative; }
+.drawing-appearance summary { cursor: pointer; }
+.drawing-appearance > div { position: absolute; top: 31px; z-index: 1; min-width: 165px; display: grid; gap: 6px; padding: 8px; border: 1px solid var(--border); background: var(--surface); border-radius: 5px; }
+.drawing-appearance label { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+.drawing-appearance label input[type=number] { width: 48px; }
+
+.chart-feed { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 12px; border-bottom: 1px solid var(--border); background: var(--raised); }
+.chart-feed > div { display: grid; gap: 3px; min-width: 0; }
+.chart-feed span { color: var(--secondary); font-size: 11px; }
+.chart-feed strong { font-size: 12px; }
+.chart-feed > .quiet { margin-left: auto; }
+.chart-workspace [aria-pressed="true"] { color: var(--accent); }
+@media (max-width: 584px) {
+  .chart-feed { gap: 8px 14px; }
+  .chart-feed > div { flex: 1 1 125px; }
+  .chart-feed > .quiet { margin-left: 0; }
 }

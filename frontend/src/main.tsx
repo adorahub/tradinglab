@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import {
   Activity, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, BarChart3, CalendarDays,
-  ChartCandlestick, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Command, Download, FlaskConical,
+  ChartCandlestick, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Command, Database, Download, FlaskConical,
   LayoutDashboard, ListChecks, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen, Radio, Search,
   Settings2, Sun, Wallet, X,
 } from 'lucide-react'
@@ -18,8 +18,11 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(error => console.error('Offline shell unavailable', error))
 }
 
+const Charts = lazy(() => import('./Charts'))
 const Studio = lazy(() => import('./Studio'))
 const Accounts = lazy(() => import('./Accounts'))
+const MT5Journal = lazy(() => import('./MT5Journal'))
+const MarketDataCenter = lazy(() => import('./MarketDataCenter'))
 
 const pages = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -29,6 +32,8 @@ const pages = [
   { id: 'analytics', label: 'Performance Analytics', icon: BarChart3 },
   { id: 'calendar', label: 'Trading Calendar', icon: CalendarDays },
   { id: 'review', label: 'Weekly Review', icon: ListChecks },
+  { id: 'charts', label: 'Charts', icon: Activity },
+  { id: 'market', label: 'Market Data Center', icon: Database },
   { id: 'accounts', label: 'Trading Accounts', icon: Wallet },
   { id: 'research', label: 'Research Lab', icon: FlaskConical },
   { id: 'settings', label: 'Settings', icon: Settings2 },
@@ -39,7 +44,7 @@ const groups = [
   { title: 'Intelligence', items: pages.slice(4, 7) },
   { title: 'Manage', items: pages.slice(7) },
 ]
-const mobileIds = ['overview', 'live', 'journal', 'studio', 'analytics']
+const mobileIds = ['overview', 'live', 'charts', 'journal', 'studio', 'analytics']
 type Page = (typeof pages)[number]['id']
 const getRoute = () => window.location.hash.slice(1).split('/')
 const authRedirect = new URLSearchParams(window.location.search)
@@ -193,6 +198,8 @@ const descriptions: Record<Page, string> = {
   analytics: 'Measure returns, trading costs and risk across your closed trades.',
   calendar: 'Explore realized performance by trading day.',
   review: 'Review the results of the latest full trading week in the demo dataset.',
+  charts: 'Explore historical candles and current market snapshots.',
+  market: 'Discover instruments and manage historical data for charting and replay.',
   accounts: 'View your account and connection information.',
   research: 'Research tools for analyzing trading results.',
   settings: 'Manage display preferences for this browser.',
@@ -275,8 +282,10 @@ function App() {
   useEffect(() => { localStorage.setItem('tradelab.zone', timezone) }, [timezone])
   useEffect(() => { localStorage.setItem('tradelab.collapsed', String(collapsed)) }, [collapsed])
   const toggleTheme = () => setTheme(theme === 'light' ? 'dark' : 'light')
-  const showFilters = ['overview', 'journal', 'analytics', 'calendar'].includes(page.id)
+  const privateAccount = (page.id === 'journal' || page.id === 'analytics') && detail?.startsWith('mt5-')
+  const showFilters = !privateAccount && ['overview', 'journal', 'analytics', 'calendar'].includes(page.id)
   const commands = pages.filter(entry => entry.label.toLowerCase().includes(command.toLowerCase()))
+  const navigateInstrument = () => { dialog.current?.close(); window.location.hash = 'market/' + encodeURIComponent(command.trim()) }
   const navigateCommand = (id: Page) => {
     dialog.current?.querySelector('input')?.blur()
     dialog.current?.close()
@@ -304,8 +313,10 @@ function App() {
         return <section className="panel"><PanelHead title="23–29 November 2026" sub="Synthetic weekly sample · USD" /><Stats trades={sample} balance={workspace.starting_balance} /><p className="section-foot">Small samples can produce unstable estimates. Scheduled reports are unavailable.</p></section>
       }
       case 'live': return <div className="analysis-grid"><section className="panel"><PanelHead title="Open positions" /><div className="empty">The demo workspace has no open positions.</div></section><section className="panel"><PanelHead title="Pending orders" /><div className="empty">The demo workspace has no pending orders.</div></section></div>
-      case 'accounts': return <section className="panel"><PanelHead title="TradeLab Demo" sub="Synthetic records · USD"><span className="status"><i /> Demo workspace</span></PanelHead><dl className="definitions"><div><dt>Starting balance</dt><dd className="numeric">{money(workspace.starting_balance)}</dd></div><div><dt>Broker connection</dt><dd>Unavailable</dd></div><div><dt>Last synchronization</dt><dd>—</dd></div></dl></section>
-      case 'studio': return null
+      case 'accounts': return null
+      case 'studio':
+      case 'market':
+      case 'charts': return null
       case 'research': return <section className="panel"><PanelHead title="Research tools" /><div className="empty">Dedicated research tools are unavailable. <a href="#analytics">Open performance analytics <ArrowRight size={14} /></a></div></section>
       case 'settings': return <section className="panel"><PanelHead title="Display preferences" /><div className="settings-form"><label>Theme <select value={theme} onChange={e => setTheme(e.target.value === 'light' ? 'light' : 'dark')}><option value="dark">Dark</option><option value="light">Light</option></select></label><label>Timezone <select value={timezone} onChange={e => setTimezone(e.target.value)}>{['Africa/Lagos','UTC','Europe/London','America/New_York','Asia/Tokyo'].map(zone => <option key={zone}>{zone}</option>)}</select></label></div></section>
     }
@@ -313,9 +324,9 @@ function App() {
 
   return <div className={'shell ' + (collapsed ? 'collapsed' : '')}>
     <aside className="sidebar">
-      <a href="#overview" className="brand"><span className="brand-mark"><Activity size={21} strokeWidth={2.6} /></span><span>Trade<span>Lab</span></span></a>
-      <button className="account-button" onClick={() => { window.location.hash = 'accounts' }} title="TradeLab Demo account">
-        <span className="account-icon"><Wallet size={16} /></span><span className="account-copy"><strong>TradeLab Demo</strong><small>USD · Demo account</small></span><ChevronDown className="account-chevron" size={15} />
+      <a href="#overview" className="brand"><span className="brand-mark"><Activity size={21} strokeWidth={2.6} /></span><span>Edge<span>Aura</span></span></a>
+      <button className="account-button" onClick={() => { window.location.hash = 'accounts' }} title="EdgeAura Demo account">
+        <span className="account-icon"><Wallet size={16} /></span><span className="account-copy"><strong>EdgeAura Demo</strong><small>USD · Demo account</small></span><ChevronDown className="account-chevron" size={15} />
       </button>
       <nav aria-label="Main navigation">{groups.map(group => <div className="nav-group" key={group.title}>
         <div className="nav-title">{group.title}</div>
@@ -328,9 +339,9 @@ function App() {
         <div className="breadcrumb"><a className="mobile-brand" href="#overview"><Activity size={20} /></a><span>Workspace</span><ChevronRight size={13} /><strong>{page.label}</strong></div>
         <div className="global-actions">
           <button className="command-button" aria-label="Open command menu" onClick={() => { setCommand(''); dialog.current?.showModal() }}><Search size={15} /><span>Search anything…</span><kbd><Command size={11} /> K</kbd></button>
-          <span className="status"><i /> Demo workspace</span>
+          <span className="status"><i /> {privateAccount || page.id === 'accounts' ? 'Account workspace' : 'Demo workspace'}</span>
           <button className="icon theme-button" aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'} onClick={toggleTheme}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</button>
-          <a className="avatar" href="#settings" aria-label="Settings">TL</a>
+          <a className="avatar" href="#settings" aria-label="Settings">EA</a>
         </div>
       </header>
       <main id="main-content">
@@ -338,23 +349,29 @@ function App() {
           {showFilters && <div className="global-filters"><label><ChartCandlestick size={15} /><select aria-label="Instrument" value={symbol} onChange={event => setSymbol(event.target.value)}><option value="all">All instruments</option>{symbols.map(ticker => <option key={ticker}>{ticker}</option>)}</select></label>
             <label><CalendarDays size={15} /><select aria-label="Date range" value={range} onChange={event => setRange(event.target.value)}><option value="all">All dates</option><option value="7">Last 7 sample days</option><option value="14">Last 14 sample days</option></select></label></div>}
         </motion.div>
-        <div className="demo-bar"><CircleHelp size={15} /><span><strong>Demo environment</strong><span className="demo-description"> · Synthetic trading data. No broker connected.</span></span><a href="#accounts">Account details <ArrowRight size={14} /></a></div>
+        {page.id === 'studio' || page.id === 'market' || page.id === 'charts' ?
+          <div className="demo-bar"><CircleHelp size={15} /><span><strong>{page.id === 'studio' ? 'Simulation workspace' : 'Local market library'}</strong><span className="demo-description"> · Historical datasets are separate from brokerage records.</span></span><a href={page.id === 'studio' ? '#market' : '#studio'}>{page.id === 'studio' ? 'Manage datasets' : 'Open Studio'} <ArrowRight size={14} /></a></div>
+          : page.id === 'live' ? <div className="demo-bar"><CircleHelp size={15} /><span><strong>Demo preview</strong><span className="demo-description"> · Pair a terminal in Trading Accounts to view its open positions and pending orders there.</span></span><a href="#accounts">Set up MT5 <ArrowRight size={14} /></a></div>
+          : privateAccount || page.id === 'accounts' ? null : <div className="demo-bar"><CircleHelp size={15} /><span><strong>Demo environment</strong><span className="demo-description"> · Synthetic trading data. No broker connected.</span></span><a href="#accounts">Account details <ArrowRight size={14} /></a></div>}
         {!online && <div className="demo-bar" role="status">Offline · Live connections and fresh records are unavailable.</div>}
         <motion.div key={"content-" + page.id} initial={{ opacity: 0.8 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>
-        {page.id === 'studio' ? <Suspense fallback={<div className="empty">Loading replay studio…</div>}><Studio light={theme === 'light'} timezone={timezone} /></Suspense> : query.isPending && online ? <div className="panel empty" role="status">Loading workspace…</div> : query.isError || !data
+        {(page.id === 'journal' || page.id === 'analytics') && <Suspense fallback={null}>
+          <MT5Journal identifier={detail?.startsWith('mt5-') ? detail.slice(4) : undefined} analytics={page.id === 'analytics'} />
+        </Suspense>}
+        {(page.id === 'journal' || page.id === 'analytics') && detail?.startsWith('mt5-') ? null : page.id === 'accounts' ? null : page.id === 'studio' ? <Suspense fallback={<div className="empty">Loading replay studio…</div>}><Studio key={detail ?? 'local'} initialDataset={detail} light={theme === 'light'} timezone={timezone} /></Suspense> : page.id === 'charts' ? <Suspense fallback={<div className="empty">Loading charts…</div>}><Charts key={detail} initialDataset={detail} light={theme === 'light'} timezone={timezone} /></Suspense> : page.id === 'market' ? <Suspense fallback={<div className="empty">Loading market data…</div>}><MarketDataCenter key={detail} initialSearch={detail ? new URLSearchParams('q=' + detail).get('q') || '' : ''} /></Suspense> : query.isPending && online ? <div className="panel empty" role="status">Loading workspace…</div> : query.isError || !data
           ? <div className="panel empty" role="alert">{online ? 'The demo API is unavailable.' : 'Demo records are unavailable offline.'} <button className="quiet" onClick={() => query.refetch()}>Retry</button></div>
           : renderPage(data)}
         {page.id === 'accounts' && <Suspense fallback={<div className="empty">Loading private accounts…</div>}><Accounts /></Suspense>}
         </motion.div>
-        <footer className="workspace-footer"><span>TradeLab</span><span>{timezone} · USD</span></footer>
+        <footer className="workspace-footer"><span>EdgeAura</span><span>{timezone}{privateAccount || page.id === 'accounts' ? '' : ' · USD'}</span></footer>
       </main>
     </div>
     <nav className="mobile-nav" aria-label="Mobile navigation">
-      {pages.filter(item => mobileIds.includes(item.id)).map(item => <a key={item.id} href={link(item.id)} aria-current={page.id === item.id ? 'page' : undefined}><item.icon size={19} />{({ overview: 'Overview', live: 'Live', journal: 'Journal', studio: 'Studio', analytics: 'Analytics' } as Record<string, string>)[item.id]}</a>)}
+      {pages.filter(item => mobileIds.includes(item.id)).map(item => <a key={item.id} href={link(item.id)} aria-current={page.id === item.id ? 'page' : undefined}><item.icon size={19} />{({ overview: 'Overview', live: 'Live', charts: 'Charts', journal: 'Journal', studio: 'Studio', analytics: 'Analytics' } as Record<string, string>)[item.id]}</a>)}
     </nav>
     <dialog ref={dialog} aria-label="Command menu">
-      <div className="command-search"><Search size={19} /><input autoFocus aria-label="Find a page" placeholder="Find a page…" value={command} onInput={e => setCommand(e.currentTarget.value)} onKeyDown={event => { if (event.key === 'Enter' && commands[0]) { event.preventDefault(); navigateCommand(commands[0].id) } }} /><button aria-label="Close command menu" className="icon" onClick={() => dialog.current?.close()}><X size={17} /></button></div>
-      <motion.div className="command-list" layoutScroll>{commands.map(item => <button key={item.id} onClick={() => navigateCommand(item.id)}><item.icon size={16} />{item.label}<ChevronRight size={14} /></button>)}{!commands.length && <div className="empty">No matching pages.</div>}</motion.div>
+      <div className="command-search"><Search size={19} /><input autoFocus aria-label="Find a page" placeholder="Find a page…" value={command} onInput={e => setCommand(e.currentTarget.value)} onKeyDown={event => { if (event.key === 'Enter' && (commands[0] || command.trim())) { event.preventDefault(); if (commands[0]) navigateCommand(commands[0].id); else navigateInstrument() } }} /><button aria-label="Close command menu" className="icon" onClick={() => dialog.current?.close()}><X size={17} /></button></div>
+      <motion.div className="command-list" layoutScroll>{commands.map(item => <button key={item.id} onClick={() => navigateCommand(item.id)}><item.icon size={16} />{item.label}<ChevronRight size={14} /></button>)}{command.trim() && <button onClick={navigateInstrument}><Search size={16} />Search instruments for “{command.trim()}”<ChevronRight size={14} /></button>}</motion.div>
     </dialog>
   </div>
 }

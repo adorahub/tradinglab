@@ -42,3 +42,9 @@ test('calendar-month aggregation never includes an unrevealed row', () => {
   expect(aggregateCandles([early], -1)[0].high).toBe(103)
   expect(aggregateCandles([early, late], -1).map(c => c.high)).toEqual([103, 121])
 })
+
+test('pending cancellation applies only at the recorded replay position', () => {
+  const pending: SimOrder = { ...order, type: 'Limit', trigger: 98, stop: 96, target: 103, cancelledAt: 1 }
+  expect(simulate(pending, candles)).toBeNull()
+  expect(simulate({ ...pending, cancelledAt: undefined }, candles)?.entry).toBe(98)
+})

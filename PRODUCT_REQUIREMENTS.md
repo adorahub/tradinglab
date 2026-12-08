@@ -9,3 +9,11 @@ must retain their provenance. Demo, live and simulated results have separate
 paths. Missing source information remains unknown.
 
 [Progress](PROGRESS.md) records implemented scope and remaining work.
+
+## Market data and replay overhaul
+
+The professional charting and universal market data specification is recorded
+in prompts 14 and 15 of the prompt log. Catalog entries must be identified by
+provider and symbol. Downloaded coverage must be measured, and synthetic
+candles must remain explicitly identified. Capture verified execution prices
+from the underlying OHLC series even when users select a transformed chart.

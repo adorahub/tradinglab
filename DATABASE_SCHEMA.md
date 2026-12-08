@@ -16,3 +16,17 @@ and currency before inserting any deal records or updating the heartbeat.
 The schema for normalized trade summaries, order and position lifecycles, journal
 metadata, trade rules, market-data storage, simulation sessions, reviews and
 audit trails is pending.
+
+## Local market history
+
+| Table | Purpose |
+| --- | --- |
+| `datasets` | Feed identity, symbol, class, UTC base interval and optional lot metadata |
+| `candles` | UTC opening timestamp, OHLC and optional volume, keyed by dataset and timestamp |
+| `download_jobs` | Requested bounds, next unprocessed timestamp, state and error |
+
+These tables currently live in `market.duckdb`. Normalized partitions mirror
+stored candles under `parquet/<dataset>/<year>/<month>/candles.parquet` inside the
+market directory. The dataset identifier scopes provider and symbol. Quality
+signals derive from stored rows. Missing local market-session rules remain
+unknown. PostgreSQL-backed metadata and a separate raw archive are pending.

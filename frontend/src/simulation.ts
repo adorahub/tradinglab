@@ -12,7 +12,7 @@ export type EntryType = 'Market' | 'Limit' | 'Stop'
 export type Sizing = 'Lots' | 'Money' | 'Percent'
 export type Costs = { spread: number; commission: number; slippage: number }
 export type Adjustment = { index: number; type: 'breakeven' | 'close'; fraction?: number }
-export type SimOrder = Order & { type: EntryType; trigger: number; lots: number; instrument: Instrument; costs: Costs; adjustments: Adjustment[] }
+export type SimOrder = Order & { id?: string; cancelledAt?: number; type: EntryType; trigger: number; lots: number; instrument: Instrument; costs: Costs; adjustments: Adjustment[] }
 type Fill = { index: number; price: number; lots: number; pnl: number; reason: string }
 export type Simulation = {
   entry: number; entryIndex: number; remaining: number; stop: number; risk: number; pnl: number;
@@ -41,7 +41,8 @@ export function simulate(order: SimOrder, revealed: Candle[]): Simulation | null
     run.remaining = +(run.remaining - lots).toFixed(8)
     if (run.remaining <= 0) Object.assign(run, { exit: price, exitIndex: index, reason })
   }
-  for (let index = order.submitted + 1; index < revealed.length; index++) {
+  const end = Math.min(revealed.length, (order.cancelledAt ?? Infinity) + 1)
+  for (let index = order.submitted + 1; index < end; index++) {
     const candle = revealed[index]
     const open = candle.open + sign * half
     const high = candle.high + sign * half
