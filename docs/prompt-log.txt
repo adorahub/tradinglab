@@ -4958,3 +4958,7 @@ okay now If you want to **enter the investor password directly on the website**,
 ok so what now fix everything now and  stop making burn my token  with vague replies give me what i actualy asked for  fix the  connection part where i can c sync with my trading account and fix every 404 error now
 
 okay now how do w edo that ,  start
+
+Attachments: Screenshot From 2026-12-08 02-51-58.png and Screenshot From 2026-12-08 02-52-03.png (Trading Accounts relay error and hosted MT5 selection)
+
+**Trades won’t sync just from this redeploy.** For hosted MT5, the last step is starting the Windows worker. Once it checks in, the investor-password form can become available and we can test with an MT5 demo account. how i do not underatdn what is toping yo u fros etting evvrythig once and fro all ? and why do i still get tgis message The EdgeAura API is not configured or is temporarily unavailable. Retry and why cant i sletect from the drop down and it remains , ad also the overview is hsowing nothinhga againg ?

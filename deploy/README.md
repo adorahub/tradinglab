@@ -28,7 +28,9 @@ the Caddy address and Uvicorn trusted proxy address together.
 
 ## Use a Vercel frontend
 
-Import `frontend` as a Vite project. Set its existing
+The EdgeAura production alias `edgeauraa.vercel.app` uses the verified API
+origin `https://edgeaura-api.vercel.app`. For other Vercel projects, import
+`frontend` as a Vite project and set the existing
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` variables and set
 `TRADELAB_API_URL` to the **public HTTPS origin of the deployed FastAPI
 backend**, without an `/api` suffix. Redeploy and set the Vercel production
@@ -52,8 +54,8 @@ values are in the private backend settings, not the frontend settings. Set
 `https://edgeauraa.vercel.app/api/connector/deals`).
 
 Deploy the API and check that its production URL plus `/api/health` returns
-`{"status":"ok"}`. Use the API project origin as `TRADELAB_API_URL` on the
-frontend project and redeploy it. Open Trading Accounts and sign in. Hosted MT5
+`{"status":"ok"}`. Redeploy the frontend. For a frontend project other than the EdgeAura
+production alias, set its `TRADELAB_API_URL` to the API project origin. Open Trading Accounts and sign in. Hosted MT5
 only becomes available after a Windows worker reports a recent heartbeat.
 The Vercel API serves account and connector requests without running the local
 market polling loop or the Windows worker.

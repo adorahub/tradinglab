@@ -206,6 +206,7 @@ export default function AccountConnections({ session }: { session: Session }) {
         {(platform === 'ctrader' || platform === 'other') ? <p className="mt5-muted">{platform === 'ctrader'
           ? 'cTrader requires read-only authorization through cTrader. This integration is unavailable.'
           : 'Other platforms require a supported broker connection. No additional providers are available.'}</p>
+          : platform === 'mt5-hosted' && platforms.isError ? <p className="mt5-muted" role="alert">Could not check hosted MT5 availability. <button type="button" className="quiet" onClick={() => platforms.refetch()}>Retry connection check</button></p>
           : platform === 'mt5-hosted' && !platforms.data?.mt5_hosted ? <p className="mt5-muted">{platforms.isPending ? 'Checking hosted availability…' : 'Hosted MT5 is unavailable on this instance. It requires HTTPS and a configured Windows worker.'}</p>
           : <>
         <label>Nickname<input name="label" maxLength={80} required defaultValue={legacy?.label} placeholder="My MT5 account" /></label>

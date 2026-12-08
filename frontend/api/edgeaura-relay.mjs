@@ -1,6 +1,8 @@
 const publicReads = new Set(['/api/demo', '/api/health', '/api/accounts/connector-source'])
 const accountRoutes = /^\/api\/accounts(?:\/(?:platforms|hosted-mt5|[\da-f-]{36}(?:\/(?:hosted-reconnect|pair|sync|rotate|disconnect|journal|position-updates|activity))?))?$/i
 const connectorRoute = '/api/connector/deals'
+const productionSite = 'edgeauraa.vercel.app'
+const productionApi = 'https://edgeaura-api.vercel.app'
 
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store')
@@ -20,7 +22,9 @@ export default async function handler(request, response) {
   const unavailable = { detail: 'The EdgeAura API is not configured or is temporarily unavailable.' }
   let target
   try {
-    const backend = new URL(process.env.TRADELAB_API_URL)
+    const isEdgeAuraProduction = (request.headers.host === productionSite ||
+      (process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_PRODUCTION_URL === productionSite))
+    const backend = new URL(isEdgeAuraProduction ? productionApi : process.env.TRADELAB_API_URL)
     if (backend.protocol !== 'https:' || backend.username || backend.password) {
       return response.status(503).json(unavailable)
     }
