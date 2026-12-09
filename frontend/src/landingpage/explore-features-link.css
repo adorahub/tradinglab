@@ -1,0 +1,148 @@
+/* From Uiverse.io by StealthWorm - https://uiverse.io/StealthWorm/spotty-horse-48
+   MIT License, Copyright (c) StealthWorm (thierry) */
+
+.explore-features-link {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 13rem;
+  max-width: 100%;
+  height: 3rem;
+  overflow: hidden;
+  cursor: pointer;
+  backdrop-filter: blur(1rem);
+  border-radius: 5rem;
+  transition: .5s;
+  animation: explore-features-gradient 5s ease infinite;
+  border: double 4px transparent;
+  background-image: linear-gradient(#212121, #212121),
+    linear-gradient(137.48deg, #ffdb3b 10%, #fe53bb 45%, #8f51ea 67%, #0044ff 87%);
+  background-size: 300% 300%;
+  background-origin: border-box;
+  background-clip: content-box, border-box;
+}
+
+.explore-features-stars-viewport {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  transition: .5s;
+  backdrop-filter: blur(1rem);
+  border-radius: 5rem;
+}
+
+.explore-features-link strong {
+  z-index: 2;
+  font-family: "Avalors Personal Use", Inter, system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 3px;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0 4px white;
+  text-transform: uppercase;
+}
+
+.explore-features-glow {
+  position: absolute;
+  display: flex;
+  width: 12rem;
+  z-index: -1;
+}
+
+.explore-features-glow > span {
+  width: 100%;
+  height: 30px;
+  filter: blur(2rem);
+  animation: explore-features-pulse 4s infinite;
+}
+
+.explore-features-glow > span:first-child { background: rgba(254, 83, 186, .636); }
+.explore-features-glow > span:last-child { background: rgba(142, 81, 234, .704); }
+
+.explore-features-link:is(:hover, :focus-visible) .explore-features-stars-viewport {
+  z-index: 1;
+  background-color: #212121;
+}
+
+.explore-features-link:is(:hover, :focus-visible) { transform: scale(1.1); }
+
+.explore-features-link:active {
+  border-color: #fe53bb;
+  animation: none;
+}
+
+.explore-features-link:active .explore-features-glow > span { background: #fe53bb; }
+
+.explore-features-stars {
+  position: relative;
+  display: block;
+  width: 200rem;
+  height: 200rem;
+}
+
+.explore-features-stars::before,
+.explore-features-stars::after {
+  content: "";
+  position: absolute;
+  background-image: radial-gradient(#fff 1px, transparent 1%);
+  background-size: 50px 50px;
+}
+
+.explore-features-stars::before {
+  top: 0;
+  left: -50%;
+  width: 170%;
+  height: 500%;
+  opacity: .5;
+  animation: explore-features-stars-drift 60s linear infinite;
+}
+
+.explore-features-stars::after {
+  top: -10rem;
+  left: -100rem;
+  width: 100%;
+  height: 100%;
+  animation: explore-features-stars-rotate 90s linear infinite;
+}
+
+@keyframes explore-features-stars-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-135rem); }
+}
+
+@keyframes explore-features-stars-rotate {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0); }
+}
+
+@keyframes explore-features-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes explore-features-pulse {
+  0%, 100% {
+    transform: scale(.75);
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, .7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-features-link,
+  .explore-features-stars-viewport,
+  .explore-features-stars::before,
+  .explore-features-stars::after,
+  .explore-features-glow > span {
+    animation: none;
+    transition: none;
+  }
+
+  .explore-features-link:is(:hover, :focus-visible) { transform: none; }
+}

@@ -6,6 +6,10 @@
     {
       "source": "/api/:path*",
       "destination": "/api/edgeaura-relay?__edgeaura_path=:path*"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/index.html"
     }
   ]
 }

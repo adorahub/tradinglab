@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('dashboard filters, chart and theme react to input', async ({ page }) => {
   const failures: string[] = []
   page.on('pageerror', error => failures.push(error.message))
-  await page.goto('/')
+  await page.goto('/#overview')
   await expect(page.getByRole('heading', { name: 'Account performance' })).toBeVisible()
   await expect(page.locator('.chart-canvas canvas').first()).toBeVisible()
   await page.getByLabel('Instrument', { exact: true }).selectOption('NAS100')
@@ -18,7 +18,7 @@ test('dashboard filters, chart and theme react to input', async ({ page }) => {
 })
 
 test('command menu, journal detail and CSV download work', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#overview')
   await page.getByRole('button', { name: 'Open command menu' }).click()
   await page.getByRole('textbox', { name: 'Find a page' }).fill('journal')
   await page.getByRole('textbox', { name: 'Find a page' }).press('Enter')
@@ -35,7 +35,7 @@ test('command menu, journal detail and CSV download work', async ({ page }) => {
 
 test('mobile calendar selection and bottom navigation stay within viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
+  await page.goto('/#overview')
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible()
   await page.locator('.calendar.compact').getByLabel('Choose a trading day').selectOption('2026-11-03')
   await expect(page.getByRole('heading', { name: 'Trades on 2026-11-03' })).toBeVisible()

@@ -1,0 +1,78 @@
+.public-site.landing-page {
+  --public-bg: #fff;
+  --public-line: #64748b;
+  --public-muted: #475569;
+  --public-accent: #075f61;
+  color: #18243a;
+  color-scheme: light;
+}
+
+.landing-page .public-hero {
+  background: var(--public-bg);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr);
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  overflow: clip;
+}
+
+.landing-page .public-hero-copy {
+  padding: clamp(2rem, 5vw, 5rem);
+}
+
+.landing-page .public-hero-image {
+  border-radius: 0;
+}
+
+.landing-hero-art {
+  position: relative;
+}
+
+.landing-hero-pieces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 800px) {
+  .landing-page .public-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.landing-scroll-track {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  height: 4px;
+  pointer-events: none;
+}
+
+.landing-scroll-progress {
+  height: 100%;
+  background: #6d28d9;
+  transform-origin: left;
+}
+
+.landing-back-to-top {
+  position: fixed;
+  z-index: 3;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: #18243a;
+  color: #fff;
+  box-shadow: 0 4px 16px #18243a40;
+  cursor: pointer;
+}
+
+.landing-back-to-top:hover {
+  background: #352268;
+}
+

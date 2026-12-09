@@ -13,6 +13,8 @@ import TradeCarousel from './TradeCarousel'
 import CalendarGlassCards from './CalendarGlassCards'
 import { breakdown, money, net, summarize, type Trade, type Workspace } from './model'
 import './styles.css'
+import { AuthPage, Landing, MissingPage } from './PublicSite'
+import LandingPage from './landingpage/LandingPage'
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(error => console.error('Offline shell unavailable', error))
@@ -363,7 +365,7 @@ function App() {
           : renderPage(data)}
         {page.id === 'accounts' && <Suspense fallback={<div className="empty">Loading private accounts…</div>}><Accounts /></Suspense>}
         </motion.div>
-        <footer className="workspace-footer"><span>EdgeAura</span><span>{timezone}{privateAccount || page.id === 'accounts' ? '' : ' · USD'}</span></footer>
+        <footer className="workspace-footer"><a href="/">EdgeAura home</a><span>{timezone}{privateAccount || page.id === 'accounts' ? '' : ' · USD'}</span></footer>
       </main>
     </div>
     <nav className="mobile-nav" aria-label="Mobile navigation">
@@ -376,5 +378,22 @@ function App() {
   </div>
 }
 
+function SiteRouter() {
+  const [route, setRoute] = useState(() => getRoute()[0])
+  useEffect(() => {
+    const updateRoute = () => setRoute(getRoute()[0])
+    window.addEventListener('hashchange', updateRoute)
+    return () => window.removeEventListener('hashchange', updateRoute)
+  }, [])
+
+  const path = window.location.pathname.split('/').filter(Boolean).join('/')
+  if (path === 'sign-in' || path === 'sign-up' || path === 'forgot-password') return <AuthPage mode={path} />
+  if (path === 'features') return <Landing pages={pages} />
+  if (path) return <MissingPage />
+  if (pages.some(page => page.id === route)) return <App />
+  if (route === 'features' || route === 'workspace') return <Landing pages={pages} />
+  return <LandingPage />
+}
+
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-createRoot(document.getElementById('root')!).render(<QueryClientProvider client={client}><MotionConfig reducedMotion="user"><App /></MotionConfig></QueryClientProvider>)
+createRoot(document.getElementById('root')!).render(<QueryClientProvider client={client}><MotionConfig reducedMotion="user"><SiteRouter /></MotionConfig></QueryClientProvider>)
