@@ -64,7 +64,7 @@ export default function HeroImage() {
       <img
         ref={image}
         className="public-hero-image"
-        src="/edgeaura-hero.png"
+        src="/edgeaura-hero-neutral.png"
         alt="EdgeAura dashboard preview with a trading calendar, AI insights, and activity updates"
         width={width}
         height={height}

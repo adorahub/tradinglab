@@ -15,6 +15,7 @@ import { breakdown, money, net, summarize, type Trade, type Workspace } from './
 import './styles.css'
 import { AuthPage, Landing, MissingPage } from './PublicSite'
 import LandingPage from './landingpage/LandingPage'
+import PaletteToggle from './PaletteToggle'
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(error => console.error('Offline shell unavailable', error))
@@ -226,7 +227,7 @@ function Stats({ trades, balance }: { trades: Trade[]; balance: number }) {
 function App() {
   const [[route, detail], setRoute] = useState(getRoute)
   const page = pages.find(entry => entry.id === route) ?? pages[0]
-  const [theme, setTheme] = useState(() => localStorage.getItem('tradelab.theme') === 'light' ? 'light' : 'dark')
+  const [theme, setTheme] = useState(() => localStorage.getItem('tradelab.theme') === 'dark' ? 'dark' : 'light')
   const [timezone, setTimezone] = useState(() => localStorage.getItem('tradelab.zone') || 'Africa/Lagos')
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('tradelab.collapsed') === 'true')
   const [online, setOnline] = useState(navigator.onLine)
@@ -396,4 +397,11 @@ function SiteRouter() {
 }
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-createRoot(document.getElementById('root')!).render(<QueryClientProvider client={client}><MotionConfig reducedMotion="user"><SiteRouter /></MotionConfig></QueryClientProvider>)
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={client}>
+    <MotionConfig reducedMotion="user">
+      <SiteRouter />
+      <PaletteToggle />
+    </MotionConfig>
+  </QueryClientProvider>,
+)

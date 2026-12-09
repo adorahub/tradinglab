@@ -41,7 +41,7 @@ export default function EdgeAuraTrustSection() {
   }, [statsVisible, reducedMotion]);
 
   return (
-    <section className="my-10 w-full bg-white text-[#41435c] md:my-16">
+    <section className="my-10 w-full bg-white text-[var(--brand-accent)] md:my-16">
       {/* Trust statistics */}
       <div ref={statsRef} className="border-y border-gray-200">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-6 py-8">
@@ -125,7 +125,7 @@ export default function EdgeAuraTrustSection() {
                     >
                       {broker.initials}
                     </span>
-                    <span className="text-sm font-medium text-[#41435c]">{broker.name}</span>
+                    <span className="text-sm font-medium text-[var(--brand-accent)]">{broker.name}</span>
                   </motion.div>
                 );
               })}
@@ -140,8 +140,8 @@ export default function EdgeAuraTrustSection() {
 
       {/* Bottom label */}
       <div className="flex justify-center py-16">
-        <div className="flex items-center gap-3 text-xl font-medium text-[#55566e]">
-          <span className="h-2 w-2 rounded-full bg-purple-600" />
+        <div className="flex items-center gap-3 text-xl font-medium text-[var(--brand-muted)]">
+          <span className="h-2 w-2 rounded-full bg-[var(--brand-accent)]" />
           All your tools
         </div>
       </div>

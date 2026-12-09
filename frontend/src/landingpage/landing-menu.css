@@ -2,9 +2,13 @@
   position: relative;
   z-index: 2;
   background: #fff;
-  color: #18243a;
-  border-bottom: 1px solid #dfe6ee;
+  color: var(--brand-ink);
+  border-bottom: 1px solid var(--brand-border);
   box-shadow: 0 4px 18px #172d4610;
+}
+
+.landing-menu-progress {
+  display: none;
 }
 
 .landing-menu-inner,
@@ -42,7 +46,7 @@
 
 .landing-menu a:hover,
 .landing-menu summary:hover {
-  color: #087773;
+  color: var(--brand-accent);
 }
 
 .landing-menu .landing-menu-brand {
@@ -51,7 +55,7 @@
 }
 
 .landing-menu-brand svg {
-  color: #087773;
+  color: var(--brand-accent);
 }
 
 .landing-brand-wordmark {
@@ -61,7 +65,7 @@
 
 .landing-brand-aura {
   display: inline-flex;
-  color: #6d28d9;
+  color: var(--brand-accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -75,18 +79,18 @@
 @keyframes landing-brand-reveal {
   0%, 86%, 100% { opacity: 0; transform: translateY(.3em) scale(.94); }
   10%, 32%, 76% { opacity: 1; transform: translateY(0) scale(1); text-shadow: none; }
-  20% { opacity: 1; transform: translateY(-.07em) scale(1.06); text-shadow: 0 0 .65em #8b5cf690; }
+  20% { opacity: 1; transform: translateY(-.07em) scale(1.06); text-shadow: 0 0 .65em #77727f90; }
 }
 
 .landing-menu .landing-menu-cta {
   padding: .8rem 1.1rem;
   border-radius: .65rem;
-  background: #075f61;
+  background: var(--brand-action);
   color: #fff;
 }
 
 .landing-menu .landing-menu-cta:hover {
-  background: #064e50;
+  background: var(--brand-hover);
   color: #fff;
 }
 
@@ -113,7 +117,7 @@
   left: 0;
   min-width: 15rem;
   padding: .5rem;
-  border: 1px solid #dfe6ee;
+  border: 1px solid var(--brand-border);
   border-radius: .65rem;
   background: #fff;
   box-shadow: 0 8px 28px #172d461c;
@@ -137,9 +141,20 @@
     position: sticky;
     top: 15px;
     margin: 0 15px;
-    border: 1px solid #dfe6ee;
+    border: 1px solid var(--brand-border);
     border-radius: 24px;
     box-shadow: 0 8px 24px #172d461c;
+  }
+
+  .landing-menu-progress {
+    position: absolute;
+    inset: 1.5px;
+    display: block;
+    width: calc(100% - 3px);
+    height: calc(100% - 3px);
+    overflow: visible;
+    color: var(--brand-ink);
+    pointer-events: none;
   }
 
   .landing-menu-inner {
@@ -152,7 +167,7 @@
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid #dfe6ee;
+    border: 1px solid var(--brand-border);
     border-radius: 14px;
   }
 
@@ -167,7 +182,7 @@
     max-height: calc(100dvh - 7rem);
     overflow-y: auto;
     padding: .75rem 1rem;
-    border: 1px solid #dfe6ee;
+    border: 1px solid var(--brand-border);
     border-radius: 1rem;
     background: #fff;
     box-shadow: 0 12px 28px #172d4626;

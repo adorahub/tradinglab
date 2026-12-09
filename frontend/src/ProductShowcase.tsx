@@ -3,12 +3,12 @@ import { useState, type KeyboardEvent } from 'react'
 import './product-showcase.css'
 
 const products = [
-  { id: 'journal', name: 'Automated Journal', icon: NotebookPen, color: '#5745bd', tint: '#ece7ff', title: 'Make every fill worth reviewing.', description: 'Bring your trade history into one workspace and find the executions you want to study.', details: ['Connected MT5 trade history', 'Instrument and session filters', 'Trade-by-trade results'], link: ['Open the journal', '/#journal'] },
-  { id: 'backtesting', name: 'Backtesting', icon: ChartNoAxesCombined, color: '#006da4', tint: '#dcefff', title: 'Put your setup through a practice session.', description: 'Use historical candles to test how you would enter, manage, and exit a position.', details: ['Historical candle datasets', 'Simulated orders and fills', 'Session results'], link: ['Open Backtesting Studio', '/#studio'] },
-  { id: 'replay', name: 'Trade Replay', icon: CirclePlay, color: '#9a3aa5', tint: '#f9e2fb', title: 'See how the trade unfolded.', description: 'Advance through historical price action one candle at a time and revisit your decisions in sequence.', details: ['Bar-by-bar playback', 'Adjustable replay speed', 'Simulated entries and exits'], link: ['Open the replay workspace', '/#studio'] },
-  { id: 'insights', name: 'AI Insights', icon: Sparkles, color: '#a2480d', tint: '#ffebd9', title: 'Turn trading patterns into review questions.', description: 'This concept shows how a session summary could highlight which instruments or times of day deserve a closer look.', details: ['Sample session summary', 'Example review prompt', 'Instrument and session comparisons in Analytics'], link: ['Open Performance Analytics', '/#analytics'] },
-  { id: 'spaces', name: 'Spaces', icon: Users, color: '#087569', tint: '#ddf5ee', title: 'Review the session together.', description: 'A concept for a shared review room where trading groups could compare setups and discuss difficult executions.', details: ['Example group discussion', 'Sample trade review notes', 'Weekly Review available in the workspace'], link: ['Open Weekly Review', '/#review'] },
-  { id: 'prop', name: 'Prop Firm Sync', icon: Wallet, color: '#a83e61', tint: '#fbe6ed', title: 'Keep challenge and funded accounts in view.', description: 'Organize supported MT5 connections by account type and review their trading activity from one place.', details: ['Challenge and funded account categories', 'MT5 terminal connections', 'Account activity and positions'], link: ['Open Trading Accounts', '/#accounts'] },
+  { id: 'journal', name: 'Automated Journal', icon: NotebookPen, title: 'Make every fill worth reviewing.', description: 'Bring your trade history into one workspace and find the executions you want to study.', details: ['Connected MT5 trade history', 'Instrument and session filters', 'Trade-by-trade results'], link: ['Open the journal', '/#journal'] },
+  { id: 'backtesting', name: 'Backtesting', icon: ChartNoAxesCombined, title: 'Put your setup through a practice session.', description: 'Use historical candles to test how you would enter, manage, and exit a position.', details: ['Historical candle datasets', 'Simulated orders and fills', 'Session results'], link: ['Open Backtesting Studio', '/#studio'] },
+  { id: 'replay', name: 'Trade Replay', icon: CirclePlay, title: 'See how the trade unfolded.', description: 'Advance through historical price action one candle at a time and revisit your decisions in sequence.', details: ['Bar-by-bar playback', 'Adjustable replay speed', 'Simulated entries and exits'], link: ['Open the replay workspace', '/#studio'] },
+  { id: 'insights', name: 'AI Insights', icon: Sparkles, title: 'Turn trading patterns into review questions.', description: 'This concept shows how a session summary could highlight which instruments or times of day deserve a closer look.', details: ['Sample session summary', 'Example review prompt', 'Instrument and session comparisons in Analytics'], link: ['Open Performance Analytics', '/#analytics'] },
+  { id: 'spaces', name: 'Spaces', icon: Users, title: 'Review the session together.', description: 'A concept for a shared review room where trading groups could compare setups and discuss difficult executions.', details: ['Example group discussion', 'Sample trade review notes', 'Weekly Review available in the workspace'], link: ['Open Weekly Review', '/#review'] },
+  { id: 'prop', name: 'Prop Firm Sync', icon: Wallet, title: 'Keep challenge and funded accounts in view.', description: 'Organize supported MT5 connections by account type and review their trading activity from one place.', details: ['Challenge and funded account categories', 'MT5 terminal connections', 'Account activity and positions'], link: ['Open Trading Accounts', '/#accounts'] },
 ] as const
 
 type ProductId = (typeof products)[number]['id']
@@ -67,11 +67,11 @@ export function ProductShowcase() {
       <p>Explore how EdgeAura brings trade review, practice, and account tracking together.</p>
     </header>
     <div className="product-tabs" role="tablist" aria-label="EdgeAura tools">
-      {products.map(({ id, name, icon: Icon, color, tint }, index) => <button key={id} type="button" id={'product-tab-' + id} role="tab" aria-selected={selected === index} aria-controls="product-panel" tabIndex={selected === index ? 0 : -1} style={{ '--product-color': color, '--product-tint': tint } as React.CSSProperties} onClick={() => setSelected(index)} onKeyDown={handleKeys}>
+      {products.map(({ id, name, icon: Icon }, index) => <button key={id} type="button" id={'product-tab-' + id} role="tab" aria-selected={selected === index} aria-controls="product-panel" tabIndex={selected === index ? 0 : -1} onClick={() => setSelected(index)} onKeyDown={handleKeys}>
         <span><Icon size={19} aria-hidden="true" /></span>{name}
       </button>)}
     </div>
-    <div className="product-panel" id="product-panel" role="tabpanel" aria-labelledby={'product-tab-' + product.id} tabIndex={0} style={{ '--product-color': product.color, '--product-tint': product.tint } as React.CSSProperties}>
+    <div className="product-panel" id="product-panel" role="tabpanel" aria-labelledby={'product-tab-' + product.id} tabIndex={0}>
       <div className="product-panel-content" key={product.id}>
         <div className="product-copy">
           <h3>{product.title}</h3>

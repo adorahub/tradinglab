@@ -1,8 +1,9 @@
-import { Activity, ArrowRight, ArrowUpRight, BarChart3, LayoutDashboard, NotebookPen, Wallet } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { Activity, ArrowRight, ArrowUpRight, BarChart3, Eye, EyeOff, LayoutDashboard, LockKeyhole, Mail, NotebookPen, Sparkles, UserRound, Wallet } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
 import { supabase, useAccountSession } from './mt5Accounts'
 import './public-site.css'
 import { ProductShowcase } from './ProductShowcase'
+import AuthBrandPanel from './AuthBrandPanel'
 
 const candles = [32, 36, 30, 35, 40, 43, 38, 48, 55, 50, 45, 53, 58, 51, 59, 68, 65, 76, 81, 72, 78, 85, 91, 86, 93, 100]
 
@@ -62,11 +63,8 @@ export function AuthPage({ mode }: { mode: 'sign-in' | 'sign-up' | 'forgot-passw
   const title = reset ? 'Reset your password' : registration ? 'Create your account' : 'Sign in to EdgeAura'
   const action = reset ? 'Send reset link' : registration ? 'Create account' : 'Sign in'
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>()
-
-  useEffect(() => {
-    if (ready && session) window.location.replace('/#overview')
-  }, [ready, session])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -83,12 +81,19 @@ export function AuthPage({ mode }: { mode: 'sign-in' | 'sign-up' | 'forgot-passw
         if (error) throw error
         setNotice({ text: 'If an account exists for this email, you’ll receive a reset link.' })
       } else if (registration) {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } })
+        const fullName = String(form.get('fullName') ?? '').trim()
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: redirectTo, data: { full_name: fullName } },
+        })
         if (error) throw error
-        if (!data.session) setNotice({ text: 'Check your email to confirm your account.' })
+        if (data.session) window.location.replace('/#overview')
+        else setNotice({ text: 'Check your email to confirm your account.' })
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
+        window.location.replace('/#overview')
       }
     } catch {
       setNotice({ error: true, text: reset ? 'We couldn’t send a reset link. Try again.' : registration ? 'We couldn’t create your account. Check your details and try again.' : 'We couldn’t sign you in. Check your email and password and try again.' })
@@ -97,25 +102,77 @@ export function AuthPage({ mode }: { mode: 'sign-in' | 'sign-up' | 'forgot-passw
     }
   }
 
-  return <div className="public-site public-auth">
-    <header className="public-header"><Brand /><a href="/#overview">Open demo <ArrowUpRight size={15} /></a></header>
-    <main className="auth-layout">
-      <section className="auth-card">
-        <h1>{title}</h1>
-        <p>{reset ? 'Enter the email associated with your EdgeAura account.' : registration ? 'Start journaling and reviewing your trades in EdgeAura.' : 'Access your EdgeAura workspace.'}</p>
-        <form onSubmit={submit}>
-          <label>Email<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required /></label>
-          {!reset && <label>Password<input name="password" type="password" autoComplete={registration ? 'new-password' : 'current-password'} minLength={registration ? 8 : undefined} required aria-describedby={registration ? 'password-requirements' : undefined} />{registration && <small id="password-requirements">Use at least 8 characters.</small>}</label>}
-          {!reset && !registration && <a className="auth-forgot" href="/forgot-password">Forgot password?</a>}
-          <button className="public-button" type="submit" disabled={!supabase || !ready || busy || !!session}>{busy ? 'Please wait…' : action} <ArrowRight size={17} /></button>
-          {!supabase && <p role="status">Account access is unavailable on this instance. You can still open the demo.</p>}
-          {notice && <p role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
-        </form>
-        <p className="auth-switch">{reset ? <a href="/sign-in">Back to sign in</a> : registration ? <>Already have an account? <a href="/sign-in">Sign in</a></> : <>New to EdgeAura? <a href="/sign-up">Create an account</a></>}</p>
+  const fieldClass = 'h-[54px] w-full rounded-xl border border-[var(--brand-border)] bg-white pl-12 pr-4 text-sm outline-none focus:border-[#77727f] focus:ring-4 focus:ring-[#77727f]/10'
+  const iconClass = 'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#77727f]'
+  const labelClass = 'mb-2 block text-xs font-semibold text-[#55525b]'
+
+  return <main className="flex min-h-screen w-full max-w-none items-center justify-center bg-[var(--brand-backdrop)] p-3 font-sans text-[var(--brand-ink)] [color-scheme:light] sm:p-6 lg:p-10">
+    <div className="grid w-full max-w-[1440px] grid-cols-1 overflow-hidden rounded-[32px] bg-[var(--brand-canvas)] shadow-[0_25px_80px_rgba(0,0,0,0.09)] lg:min-h-[850px] lg:grid-cols-2">
+      <AuthBrandPanel />
+      <section className="flex min-w-0 flex-col justify-between bg-[#fafafa] px-6 py-8 sm:px-12 sm:py-12 xl:px-20">
+        <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
+          <a href="/" className="flex items-center gap-3 text-xl font-bold tracking-tight lg:hidden">
+            <span className="grid size-10 place-items-center rounded-xl bg-[var(--brand-ink)] text-white"><Sparkles size={21} aria-hidden="true" /></span>
+            EdgeAura
+          </a>
+          <a className="flex items-center gap-1 text-xs font-semibold hover:underline" href="/#overview">Open demo <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </div>
+        <div className="mx-auto my-auto w-full max-w-[430px] py-12">
+          <div className="mb-9">
+            <span className="mb-6 grid size-12 place-items-center rounded-2xl bg-[#efedf1]">
+              {registration ? <Sparkles size={22} aria-hidden="true" /> : <LockKeyhole size={22} aria-hidden="true" />}
+            </span>
+            <h1 className="text-[32px] font-bold tracking-tight sm:text-[38px]">{title}</h1>
+            <p className="mt-2 text-sm text-[var(--brand-muted)]">{reset ? 'Enter the email associated with your EdgeAura account.' : registration ? 'Start journaling and reviewing your trades in EdgeAura.' : 'Access your EdgeAura workspace.'}</p>
+          </div>
+          {!reset && <nav aria-label="Account access" className="mb-8 grid grid-cols-2 rounded-2xl bg-[#efedf1] p-1.5">
+            <a href="/sign-in" aria-current={registration ? undefined : 'page'} className="rounded-xl py-3 text-center text-sm font-semibold text-[#55525b] aria-[current=page]:bg-white aria-[current=page]:text-[var(--brand-ink)] aria-[current=page]:shadow-sm">Sign in</a>
+            <a href="/sign-up" aria-current={registration ? 'page' : undefined} className="rounded-xl py-3 text-center text-sm font-semibold text-[#55525b] aria-[current=page]:bg-white aria-[current=page]:text-[var(--brand-ink)] aria-[current=page]:shadow-sm">Sign up</a>
+          </nav>}
+          {session && <p className="mb-5 text-sm text-[var(--brand-muted)]">
+            You’re already signed in. <a href="/#overview" className="font-semibold underline">Return to your workspace</a>
+          </p>}
+          <form className="space-y-5" onSubmit={submit}>
+            {registration && <div>
+              <label className={labelClass} htmlFor="auth-full-name">Full name</label>
+              <div className="relative">
+                <UserRound className={iconClass} size={17} aria-hidden="true" />
+                <input className={fieldClass} id="auth-full-name" name="fullName" autoComplete="name" placeholder="Enter your full name" required />
+              </div>
+            </div>}
+            <div>
+              <label className={labelClass} htmlFor="auth-email">Email address</label>
+              <div className="relative">
+                <Mail className={iconClass} size={17} aria-hidden="true" />
+                <input className={fieldClass} id="auth-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+              </div>
+            </div>
+            {!reset && <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-[#55525b]" htmlFor="auth-password">Password</label>
+                {!registration && <a className="text-xs font-semibold text-[var(--brand-muted)] hover:underline" href="/forgot-password">Forgot password?</a>}
+              </div>
+              <div className="relative">
+                <LockKeyhole className={iconClass} size={17} aria-hidden="true" />
+                <input className={fieldClass + ' !pr-12'} id="auth-password" name="password" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" autoComplete={registration ? 'new-password' : 'current-password'} minLength={registration ? 8 : undefined} required aria-describedby={registration ? 'password-requirements' : undefined} />
+                <button type="button" className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-[var(--brand-muted)] hover:text-black" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)}>
+                  {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                </button>
+              </div>
+              {registration && <p id="password-requirements" className="mt-2 text-xs text-[var(--brand-muted)]">Use at least 8 characters.</p>}
+            </div>}
+            <button className="group flex h-[55px] w-full items-center justify-center gap-3 rounded-xl bg-[var(--brand-action)] text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={!supabase || !ready || busy}>
+              {busy ? 'Please wait…' : action} <ArrowRight size={17} className="motion-safe:transition-transform group-enabled:group-hover:translate-x-1" aria-hidden="true" />
+            </button>
+            {!supabase && <p className="text-sm text-[var(--brand-muted)]" role="status">Account access is unavailable on this instance. You can still open the demo.</p>}
+            {notice && <p className={notice.error ? 'text-sm text-red-800' : 'text-sm text-[#55525b]'} role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
+          </form>
+          {reset && <a className="mt-8 block text-center text-sm font-semibold hover:underline" href="/sign-in">Back to sign in</a>}
+        </div>
+        <p className="text-xs text-[var(--brand-muted)] lg:hidden">© 2026 EdgeAura. All rights reserved.</p>
       </section>
-      <aside className="auth-preview"><Preview /></aside>
-    </main>
-  </div>
+    </div>
+  </main>
 }
 
 export function MissingPage() {

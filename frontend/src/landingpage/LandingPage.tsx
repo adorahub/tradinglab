@@ -17,7 +17,7 @@ const LandingPage = () => {
 
   return (
     <div className="landing-shell" ref={pageStart} tabIndex={-1}>
-      <LandingMenu />
+      <LandingMenu scrollProgress={scrollYProgress} />
       <div className="landing-scroll-track" aria-hidden="true">
         <motion.div className="landing-scroll-progress" style={{ scaleX: scrollYProgress }} />
       </div>

@@ -1,4 +1,5 @@
 import { Activity, ArrowRight, ChevronDown, Menu, X } from 'lucide-react'
+import { motion, useTransform, type MotionValue } from 'framer-motion'
 import { useRef, useState } from 'react'
 import './landing-menu.css'
 
@@ -28,8 +29,9 @@ function MenuGroup({ label }: { label: keyof typeof groups }) {
   </details>
 }
 
-export default function LandingMenu() {
+export default function LandingMenu({ scrollProgress }: { scrollProgress: MotionValue<number> }) {
   const [open, setOpen] = useState(false)
+  const progressOffset = useTransform(scrollProgress, progress => 1 - progress)
   const toggle = useRef<HTMLButtonElement>(null)
   const nav = useRef<HTMLElement>(null)
 
@@ -48,6 +50,11 @@ export default function LandingMenu() {
       toggle.current?.focus()
     }
   }}>
+    <motion.svg className="landing-menu-progress" aria-hidden="true" focusable="false" style={{ strokeDashoffset: progressOffset }}>
+      <rect width="100%" height="100%" rx={22.5} pathLength={1}
+        fill="none" stroke="currentColor" strokeWidth={3}
+        strokeDasharray="1 1" />
+    </motion.svg>
     <div className="landing-menu-inner">
       <a className="landing-menu-brand" href="/" aria-label="EdgeAura home">
         <Activity size={22} aria-hidden="true" />

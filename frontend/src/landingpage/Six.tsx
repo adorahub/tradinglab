@@ -135,19 +135,19 @@ export default function EdgeAuraProducts() {
   const ActiveIcon = activeProduct.icon;
 
   return (
-    <section className="w-full overflow-hidden bg-white px-5 py-20 text-[#24243b] md:px-10 lg:py-28">
+    <section className="w-full overflow-hidden bg-white px-5 py-20 text-[var(--brand-ink)] md:px-10 lg:py-28">
       <div className="mx-auto max-w-7xl">
 
         {/* Section heading */}
         <div className="mb-12 text-center">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-purple-50 px-4 py-2 text-sm font-semibold text-purple-700">
-            <span className="h-2 w-2 rounded-full bg-purple-600" />
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-[var(--brand-canvas)] px-4 py-2 text-sm font-semibold text-[var(--brand-ink)]">
+            <span className="h-2 w-2 rounded-full bg-[var(--brand-ink)]" />
             All your tools
           </div>
 
           <h2 className="text-4xl font-bold tracking-tight md:text-6xl">
             Six products.{" "}
-            <span className="text-purple-600">One hub.</span>
+            <span className="text-[var(--brand-accent)]">One hub.</span>
           </h2>
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-gray-500 md:text-lg">
@@ -171,8 +171,8 @@ export default function EdgeAuraProducts() {
                 onClick={() => setActiveTab(index)}
                 className={`group flex flex-col items-center justify-center gap-3 rounded-2xl border p-5 text-center transition-all duration-300 ${
                   isActive
-                    ? "border-purple-500 bg-purple-50 shadow-md shadow-purple-100"
-                    : "border-gray-200 bg-white hover:border-purple-300 hover:bg-purple-50/50"
+                    ? "border-[var(--brand-accent)] bg-[var(--brand-canvas)] shadow-md shadow-black/5"
+                    : "border-gray-200 bg-white hover:border-[#aaa7b0] hover:bg-[#eeedf1]/50"
                 }`}
               >
                 <motion.div
@@ -180,8 +180,8 @@ export default function EdgeAuraProducts() {
                   transition={{ ...bounceTiming, delay: index * 0.13 }}
                   className={`flex h-12 w-12 items-center justify-center rounded-xl transition-all ${
                     isActive
-                      ? "bg-purple-600 text-white"
-                      : "bg-purple-50 text-purple-600 group-hover:bg-purple-100"
+                      ? "bg-[var(--brand-ink)] text-white"
+                      : "bg-[var(--brand-canvas)] text-[var(--brand-accent)] group-hover:bg-[var(--brand-panel)]"
                   }`}
                 >
                   <Icon size={24} strokeWidth={1.8} />
@@ -189,7 +189,7 @@ export default function EdgeAuraProducts() {
 
                 <span
                   className={`text-sm font-semibold ${
-                    isActive ? "text-purple-700" : "text-gray-600"
+                    isActive ? "text-[var(--brand-ink)]" : "text-gray-600"
                   }`}
                 >
                   {product.name}
@@ -207,11 +207,11 @@ export default function EdgeAuraProducts() {
           animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
           exit={{ opacity: reducedMotion ? 1 : 0 }}
           transition={{ duration: reducedMotion ? 0 : 0.46, ease: "easeOut" }}
-          className="grid items-center gap-12 rounded-3xl border border-gray-100 bg-[#faf9ff] p-6 md:p-10 lg:grid-cols-2 lg:gap-16 lg:p-14"
+          className="grid items-center gap-12 rounded-3xl border border-gray-100 bg-[var(--brand-canvas)] p-6 md:p-10 lg:grid-cols-2 lg:gap-16 lg:p-14"
         >
           {/* Left content */}
           <div>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-purple-100 px-4 py-2 text-xs font-bold tracking-widest text-purple-700">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-[var(--brand-panel)] px-4 py-2 text-xs font-bold tracking-widest text-[var(--brand-ink)]">
               <ActiveIcon size={16} />
               {activeProduct.label}
             </div>
@@ -233,7 +233,7 @@ export default function EdgeAuraProducts() {
                 >
                   <CheckCircle2
                     size={20}
-                    className="shrink-0 text-purple-600"
+                    className="shrink-0 text-[var(--brand-accent)]"
                   />
                   {feature}
                 </div>
@@ -242,7 +242,7 @@ export default function EdgeAuraProducts() {
 
             {/* Integration tag */}
             <div className="mt-8 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-panel)] text-[var(--brand-ink)]">
                 <ShieldCheck size={21} />
               </div>
               <span className="text-sm font-semibold text-gray-600">
@@ -251,7 +251,7 @@ export default function EdgeAuraProducts() {
             </div>
 
             {/* Learn more */}
-            <button className="mt-10 inline-flex items-center gap-3 rounded-xl bg-purple-600 px-7 py-4 font-semibold text-white shadow-lg shadow-purple-200 transition-all hover:-translate-y-1 hover:bg-purple-700">
+            <button className="mt-10 inline-flex items-center gap-3 rounded-xl bg-[var(--brand-ink)] px-7 py-4 font-semibold text-white shadow-lg shadow-black/10 transition-all hover:-translate-y-1 hover:bg-[var(--brand-hover)]">
               Learn more
               <ArrowRight size={19} />
             </button>

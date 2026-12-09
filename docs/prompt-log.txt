@@ -5232,3 +5232,552 @@ Attachment (inline HTML and CSS reference): Uiverse.io button by StealthWorm, sp
 ★★★★★**Trustpilot make this to count  with avisisble speed from zero to the abount   and the start to show how it ws slcike dfrom zero to the 5 star one after theotger&#x20;**
 
 now push thsito git hub ab dsave
+
+&#x20;now use this code for my signnup and sign page  and route me there to se 
+Attachment (pasted authentication component): Pasted text.txt
+import React, { useState } from "react";
+import {
+  Mail,
+  LockKeyhole,
+  UserRound,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  Sparkles,
+  Check,
+  ShieldCheck,
+  ChartNoAxesCombined,
+} from "lucide-react";
+
+type AuthMode = "signup" | "signin";
+
+export default function AuthPage() {
+  const [mode, setMode] = useState<AuthMode>("signup");
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
+  const [agree, setAgree] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const isSignup = mode === "signup";
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+
+    // Connect your authentication API here.
+    setTimeout(() => setLoading(false), 1200);
+  };
+
+  const handleGoogleAuth = () => {
+    // Integrate Google OAuth / Firebase Authentication here.
+    console.log("Google authentication clicked");
+  };
+
+  return (
+    <main className="min-h-screen w-full bg-[#d5d4d9] p-3 sm:p-6 lg:p-10 flex items-center justify-center font-sans text-[#171717]">
+
+      {/* Main Container */}
+      <div className="w-full max-w-[1440px] min-h-[850px] bg-[#f8f8fa] rounded-[32px] overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.09)] grid grid-cols-1 lg:grid-cols-2">
+
+        {/* LEFT SIDE - BRANDING */}
+        <section className="hidden lg:flex flex-col justify-between p-10 xl:p-14 bg-[#eeedf1] relative overflow-hidden">
+
+          {/* Background decorations */}
+          <div className="absolute -top-32 -left-32 w-[450px] h-[450px] rounded-full border border-[#d9d8df]" />
+          <div className="absolute top-20 right-[-150px] w-[400px] h-[400px] rounded-full bg-[#e5e3e9] blur-2xl" />
+          <div className="absolute bottom-[-180px] left-[-100px] w-[450px] h-[450px] rounded-full bg-[#e2e0e7] blur-3xl" />
+
+          {/* Logo */}
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="w-11 h-11 bg-[#171717] rounded-2xl flex items-center justify-center">
+              <Sparkles size={23} className="text-white" />
+            </div>
+            <span className="text-[23px] font-bold tracking-tight">
+              GroFinacs
+            </span>
+          </div>
+
+          {/* Center Content */}
+          <div className="relative z-10 max-w-[550px] mx-auto w-full">
+
+            {/* Dashboard Preview */}
+            <div className="bg-white/80 backdrop-blur-xl border border-white rounded-[28px] p-5 xl:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.05)]">
+
+              <div className="flex justify-between items-center mb-7">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[2px] text-[#88858e] font-semibold">
+                    Performance overview
+                  </p>
+                  <h3 className="text-3xl font-bold mt-2 tracking-tight">
+                    $58,668
+                  </h3>
+                  <div className="flex items-center gap-1 mt-2 text-[11px] text-[#777]">
+                    <span className="text-[#333] font-semibold">↑ 12.9%</span>
+                    <span>compared to last month</span>
+                  </div>
+                </div>
+
+                <div className="px-4 py-2 rounded-xl border border-[#e9e8eb] text-xs font-medium">
+                  All Sales
+                </div>
+              </div>
+
+              {/* Chart */}
+              <div className="relative h-[190px] w-full border-b border-[#e9e8eb]">
+
+                <div className="absolute inset-0 flex flex-col justify-between">
+                  {[0, 1, 2, 3].map((item) => (
+                    <div
+                      key={item}
+                      className="w-full border-t border-dashed border-[#e9e8eb]"
+                    />
+                  ))}
+                </div>
+
+                <svg
+                  viewBox="0 0 500 180"
+                  className="absolute inset-0 w-full h-full overflow-visible"
+                  preserveAspectRatio="none"
+                >
+                  <defs>
+                    <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#77727f" stopOpacity=".2" />
+                      <stop offset="100%" stopColor="#77727f" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+
+                  <path
+                    d="M0 135 L45 105 L90 110 L130 75 L170 80 L210 112 L255 42 L290 60 L330 35 L375 65 L420 85 L465 45 L500 55 L500 180 L0 180 Z"
+                    fill="url(#chartFill)"
+                  />
+
+                  <path
+                    d="M0 135 L45 105 L90 110 L130 75 L170 80 L210 112 L255 42 L290 60 L330 35 L375 65 L420 85 L465 45 L500 55"
+                    fill="none"
+                    stroke="#29272d"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+
+                  <circle cx="330" cy="35" r="6" fill="#29272d" />
+                  <circle cx="330" cy="35" r="11" fill="#29272d" opacity=".12" />
+                </svg>
+              </div>
+
+              <div className="flex justify-between text-[10px] text-[#929098] mt-3">
+                <span>Jul 2026</span>
+                <span>Aug 2026</span>
+              </div>
+
+              {/* Bottom Statistics */}
+              <div className="grid grid-cols-2 gap-3 mt-7">
+                <div className="bg-[#f3f2f5] rounded-2xl p-4">
+                  <p className="text-[10px] text-[#88858e]">Total revenue</p>
+                  <p className="text-xl font-bold mt-1">$24,890</p>
+                  <p className="text-[10px] text-[#555] mt-1">
+                    +8.4% this month
+                  </p>
+                </div>
+
+                <div className="bg-[#f3f2f5] rounded-2xl p-4">
+                  <p className="text-[10px] text-[#88858e]">Total growth</p>
+                  <p className="text-xl font-bold mt-1">32.8%</p>
+                  <p className="text-[10px] text-[#555] mt-1">
+                    +4.2% this month
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Promotional Text */}
+            <div className="text-center mt-10 px-5">
+              <div className="inline-flex items-center gap-2 bg-white border border-[#e5e3e8] px-4 py-2 rounded-full text-[10px] uppercase tracking-[1.5px] font-semibold mb-5">
+                <Sparkles size={13} />
+                Smarter financial decisions
+              </div>
+
+              <h1 className="text-3xl xl:text-[40px] font-bold leading-[1.15] tracking-tight">
+                Analyze and Optimize
+                <br />
+                Your Business Strategy
+              </h1>
+
+              <p className="text-[#85828c] text-sm leading-7 mt-5 max-w-[420px] mx-auto">
+                Take control of your financial future with intelligent
+                analytics, powerful insights, and tools designed to help
+                your business grow.
+              </p>
+
+              <div className="flex justify-center gap-2 mt-7">
+                <span className="w-7 h-1.5 rounded-full bg-[#171717]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#c6c4cb]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#c6c4cb]" />
+              </div>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="relative z-10 flex justify-between items-center text-[11px] text-[#96939d]">
+            <span>© 2026 GroFinacs. All rights reserved.</span>
+            <span className="flex items-center gap-2">
+              <ShieldCheck size={14} />
+              Secure platform
+            </span>
+          </div>
+        </section>
+
+        {/* RIGHT SIDE - AUTHENTICATION */}
+        <section className="bg-[#fafafa] flex flex-col justify-between min-h-[850px] px-6 py-8 sm:px-12 sm:py-12 lg:px-12 xl:px-20">
+
+          {/* Mobile Logo */}
+          <div className="flex items-center gap-3 lg:invisible">
+            <div className="w-10 h-10 bg-[#171717] rounded-xl flex items-center justify-center">
+              <Sparkles size={21} className="text-white" />
+            </div>
+            <span className="text-xl font-bold tracking-tight">
+              GroFinacs
+            </span>
+          </div>
+
+          {/* Form Container */}
+          <div className="w-full max-w-[430px] mx-auto my-auto py-12">
+
+            {/* Heading */}
+            <div className="mb-9">
+              <div className="w-12 h-12 bg-[#efedf1] rounded-2xl flex items-center justify-center mb-6">
+                {isSignup ? (
+                  <Sparkles size={22} />
+                ) : (
+                  <LockKeyhole size={22} />
+                )}
+              </div>
+
+              <h2 className="text-[32px] sm:text-[38px] font-bold tracking-tight">
+                {isSignup ? "Create account" : "Welcome back"}
+              </h2>
+
+              <p className="text-sm text-[#89868f] mt-2">
+                {isSignup
+                  ? "Start your journey with us. It only takes a minute."
+                  : "Sign in to continue to your GroFinacs dashboard."}
+              </p>
+            </div>
+
+            {/* Tabs */}
+            <div className="grid grid-cols-2 bg-[#efedf1] p-1.5 rounded-2xl mb-8">
+              <button
+                type="button"
+                onClick={() => setMode("signin")}
+                className={`py-3 rounded-xl text-sm font-semibold transition-all duration-300 ${
+                  !isSignup
+                    ? "bg-white shadow-sm text-[#171717]"
+                    : "text-[#929099] hover:text-black"
+                }`}
+              >
+                Sign In
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMode("signup")}
+                className={`py-3 rounded-xl text-sm font-semibold transition-all duration-300 ${
+                  isSignup
+                    ? "bg-white shadow-sm text-[#171717]"
+                    : "text-[#929099] hover:text-black"
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
+
+            {/* Authentication Form */}
+            <form onSubmit={handleSubmit} className="space-y-5">
+
+              {/* Full Name */}
+              {isSignup && (
+                <div>
+                  <label className="block text-xs font-semibold text-[#55525b] mb-2">
+                    Full name
+                  </label>
+
+                  <div className="relative group">
+                    <UserRound
+                      size={17}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-[#96939d] group-focus-within:text-black transition-colors"
+                    />
+
+                    <input
+                      type="text"
+                      placeholder="Enter your full name"
+                      required
+                      autoComplete="name"
+                      className="w-full h-[54px] pl-12 pr-4 bg-white border border-[#e6e4e9] rounded-xl outline-none text-sm placeholder:text-[#aaa7b0] focus:border-[#77727f] focus:ring-4 focus:ring-[#77727f]/10 transition-all"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Email */}
+              <div>
+                <label className="block text-xs font-semibold text-[#55525b] mb-2">
+                  Email address
+                </label>
+
+                <div className="relative group">
+                  <Mail
+                    size={17}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#96939d] group-focus-within:text-black transition-colors"
+                  />
+
+                  <input
+                    type="email"
+                    placeholder="you@example.com"
+                    required
+                    autoComplete="email"
+                    className="w-full h-[54px] pl-12 pr-4 bg-white border border-[#e6e4e9] rounded-xl outline-none text-sm placeholder:text-[#aaa7b0] focus:border-[#77727f] focus:ring-4 focus:ring-[#77727f]/10 transition-all"
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-semibold text-[#55525b]">
+                    Password
+                  </label>
+
+                  {!isSignup && (
+                    <button
+                      type="button"
+                      className="text-xs font-semibold text-[#77727f] hover:text-black transition-colors"
+                      onClick={() => console.log("Forgot password")}
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+
+                <div className="relative group">
+                  <LockKeyhole
+                    size={17}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#96939d] group-focus-within:text-black transition-colors"
+                  />
+
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    required
+                    minLength={8}
+                    autoComplete={isSignup ? "new-password" : "current-password"}
+                    className="w-full h-[54px] pl-12 pr-12 bg-white border border-[#e6e4e9] rounded-xl outline-none text-sm placeholder:text-[#aaa7b0] focus:border-[#77727f] focus:ring-4 focus:ring-[#77727f]/10 transition-all"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#96939d] hover:text-black transition-colors"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? (
+                      <EyeOff size={17} />
+                    ) : (
+                      <Eye size={17} />
+                    )}
+                  </button>
+                </div>
+
+                {isSignup && (
+                  <p className="text-[11px] text-[#99969f] mt-2">
+                    Your password must be at least 8 characters.
+                  </p>
+                )}
+              </div>
+
+              {/* Remember / Terms */}
+              {isSignup ? (
+                <label className="flex items-start gap-3 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={agree}
+                    onChange={(e) => setAgree(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#171717] cursor-pointer"
+                    required
+                  />
+
+                  <span className="text-xs text-[#77747d] leading-5">
+                    By proceeding, you agree to our{" "}
+                    <a href="/terms" className="text-[#171717] font-semibold underline underline-offset-2">
+                      Terms and Conditions
+                    </a>{" "}
+                    and{" "}
+                    <a href="/privacy" className="text-[#171717] font-semibold underline underline-offset-2">
+                      Privacy Policy
+                    </a>.
+                  </span>
+                </label>
+              ) : (
+                <label className="flex items-center gap-3 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={remember}
+                    onChange={(e) => setRemember(e.target.checked)}
+                    className="w-4 h-4 accent-[#171717] cursor-pointer"
+                  />
+                  <span className="text-xs text-[#77747d]">
+                    Remember me
+                  </span>
+                </label>
+              )}
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full h-[55px] rounded-xl bg-[#171717] hover:bg-[#333137] text-white text-sm font-semibold flex items-center justify-center gap-3 transition-all duration-300 hover:shadow-xl hover:shadow-black/10 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed group"
+              >
+                {loading
+                  ? "Please wait..."
+                  : isSignup
+                  ? "Create Account"
+                  : "Sign In"}
+
+                {!loading && (
+                  <ArrowRight
+                    size={17}
+                    className="group-hover:translate-x-1 transition-transform"
+                  />
+                )}
+              </button>
+            </form>
+
+            {/* Divider */}
+            <div className="flex items-center gap-4 my-7">
+              <div className="h-px flex-1 bg-[#e8e6eb]" />
+              <span className="text-xs text-[#a09da5]">OR CONTINUE WITH</span>
+              <div className="h-px flex-1 bg-[#e8e6eb]" />
+            </div>
+
+            {/* Google Authentication */}
+            <button
+              type="button"
+              onClick={handleGoogleAuth}
+              className="w-full h-[55px] rounded-xl border border-[#e5e3e8] bg-white hover:bg-[#f5f4f6] hover:border-[#c9c6ce] transition-all duration-300 flex items-center justify-center gap-3 text-sm font-semibold text-[#333137] active:scale-[0.98]"
+            >
+              <svg
+                viewBox="0 0 48 48"
+                className="w-[19px] h-[19px]"
+                aria-hidden="true"
+              >
+                <path
+                  fill="#4285F4"
+                  d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5h6.6c3.9-3.6 6.1-8.8 6.1-14.7z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.7-3.6-11.3-8.4H5.9v5.2C9.3 39.5 16 44 24 44z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M12.7 27.7c-.4-1.2-.7-2.4-.7-3.7s.3-2.5.7-3.7v-5.2H5.9C4.5 17.8 3.7 20.8 3.7 24s.8 6.2 2.2 8.9l6.8-5.2z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M24 11.6c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.5 29.5 4 24 4 16 4 9.3 8.5 5.9 15.1l6.8 5.2c1.6-4.8 6-8.7 11.3-8.7z"
+                />
+              </svg>
+
+              Continue with Google
+            </button>
+
+            {/* Switch Authentication */}
+            <p className="text-center text-sm text-[#85828b] mt-8">
+              {isSignup
+                ? "Already have an account?"
+                : "Don't have an account?"}
+
+              <button
+                type="button"
+                onClick={() => setMode(isSignup ? "signin" : "signup")}
+                className="ml-2 font-bold text-[#171717] hover:text-[#77727f] transition-colors"
+              >
+                {isSignup ? "Sign In" : "Create Account"}
+              </button>
+            </p>
+          </div>
+
+          {/* Bottom Footer */}
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-[#a09da5]">
+            <span>© 2026 GroFinacs. All rights reserved.</span>
+
+            <a
+              href="mailto:support@grofinacs.com"
+              className="flex items-center gap-2 hover:text-black transition-colors"
+            >
+              <ShieldCheck size={14} />
+              Need help?
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+why does the sign up page come son an dclsoes quickly /
+
+&#x20;now you se the color and how the sign up page looks use te sME color for all the website 
+
+the image on the hero make it the same color as well 
+
+the buttons too 
+
+those tabs at  six you can actually leav ethe color of te images hw they are 
+
+the scrool progress should be aeround the menu  hambuerg that has the logo and the menu  around it and witha black charcoal color 
+
+const colors = {\
+
+&#x20; ocean: {\
+
+&#x20;   950: "#0A2538",\
+
+&#x20;   900: "#1A5A7E",\
+
+&#x20;   700: "#658FA8",\
+
+&#x20;   600: "#6F9DB5",\
+
+&#x20;   400: "#9BBCCB",\
+
+&#x20;   300: "#A8DCF4",\
+
+&#x20;   200: "#C1E5F5",\
+
+&#x20;   100: "#DBEDF7",\
+
+&#x20;   50: "#E9EEF1",\
+
+&#x20; },\
+
+&#x20; slate: {\
+
+&#x20;   700: "#5A6C7A",\
+
+&#x20;   400: "#A7B2B8",\
+
+&#x20;   300: "#D5DEE3",\
+
+&#x20; },\
+
+}; now add  colro chnaging  add this to the  another colro 
+
+thisisi how it hsould be 
+
+Attachment (palette reference): e122871332247b6b6c43422fe06173c5.jpg
+
+also the hero images too should chnage to the color i sleected   remove the  color button from the top and add it by the side of the broser   
+
+the explore features text istoo big  makeit abit s mall 
+
+upload to  git  oushnow

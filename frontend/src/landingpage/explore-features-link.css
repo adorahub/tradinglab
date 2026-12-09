@@ -17,8 +17,8 @@
   transition: .5s;
   animation: explore-features-gradient 5s ease infinite;
   border: double 4px transparent;
-  background-image: linear-gradient(#212121, #212121),
-    linear-gradient(137.48deg, #ffdb3b 10%, #fe53bb 45%, #8f51ea 67%, #0044ff 87%);
+  background-image: linear-gradient(var(--brand-ink), var(--brand-ink)),
+    linear-gradient(137.48deg, var(--brand-surface) 10%, var(--brand-backdrop) 45%, var(--brand-muted) 67%, var(--brand-ink) 87%);
   background-size: 300% 300%;
   background-origin: border-box;
   background-clip: content-box, border-box;
@@ -37,8 +37,8 @@
 .explore-features-link strong {
   z-index: 2;
   font-family: "Avalors Personal Use", Inter, system-ui, sans-serif;
-  font-size: 12px;
-  letter-spacing: 3px;
+  font-size: 11px;
+  letter-spacing: 2.5px;
   white-space: nowrap;
   color: #fff;
   text-shadow: 0 0 4px white;
@@ -59,22 +59,22 @@
   animation: explore-features-pulse 4s infinite;
 }
 
-.explore-features-glow > span:first-child { background: rgba(254, 83, 186, .636); }
-.explore-features-glow > span:last-child { background: rgba(142, 81, 234, .704); }
+.explore-features-glow > span:first-child { background: var(--brand-backdrop); }
+.explore-features-glow > span:last-child { background: var(--brand-muted); }
 
 .explore-features-link:is(:hover, :focus-visible) .explore-features-stars-viewport {
   z-index: 1;
-  background-color: #212121;
+  background-color: var(--brand-ink);
 }
 
 .explore-features-link:is(:hover, :focus-visible) { transform: scale(1.1); }
 
 .explore-features-link:active {
-  border-color: #fe53bb;
+  border-color: var(--brand-muted);
   animation: none;
 }
 
-.explore-features-link:active .explore-features-glow > span { background: #fe53bb; }
+.explore-features-link:active .explore-features-glow > span { background: var(--brand-backdrop); }
 
 .explore-features-stars {
   position: relative;
